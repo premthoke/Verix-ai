@@ -119,7 +119,7 @@ app.get("/api/test", (req, res) => {
 //
 // Handles:
 //   - UNSUPPORTED_MIME_TYPE : multer fileFilter rejected the file → 400
-//   - LIMIT_FILE_SIZE       : file exceeded the 5 MB limit → 400
+//   - LIMIT_FILE_SIZE       : file exceeded the 20 MB limit → 413
 //   - entity.parse.failed   : body-parser v2 JSON parse error → 400
 //     body-parser forwards parse errors via next(err) with err.status=400
 //     and err.type='entity.parse.failed' but err.code=undefined, so they
@@ -134,7 +134,7 @@ app.use((err, req, res, _next) => {
     return res.status(400).json({ error: err.message });
   }
   if (err.code === "LIMIT_FILE_SIZE") {
-    return res.status(400).json({ error: "File too large. Maximum size is 5 MB." });
+    return res.status(413).json({ error: "File exceeds the maximum allowed size of 20 MB." });
   }
   // body-parser v2 JSON parse failure — malformed request body from client.
   // err.code is undefined for these errors; detect by err.type instead.

@@ -33,11 +33,16 @@ const fileFilter = (_req, file, cb) => {
   }
 };
 
+// ── Upload size limit ─────────────────────────────────────────────────────────
+// 20 MB expressed in bytes.  Defined once here so app.js error handler and
+// tests can import the same constant instead of duplicating the magic number.
+export const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20 MB
+
 // ✅ EXPORT MIDDLEWARE
 export const upload = multer({
   storage,
   fileFilter,
   limits: {
-    fileSize: 5 * 1024 * 1024, // 5 MB
+    fileSize: MAX_FILE_SIZE, // 20 MB — multer enforces this before the controller runs
   },
 });

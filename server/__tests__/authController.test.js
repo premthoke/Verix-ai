@@ -317,14 +317,14 @@ describe("global error handler — body-parser parse error classification", () =
   // Inline the current global handler logic to prove the defect
   function currentGlobalHandler(err) {
     if (err.code === "UNSUPPORTED_MIME_TYPE") return { status: 400, body: { error: err.message } };
-    if (err.code === "LIMIT_FILE_SIZE") return { status: 400, body: { error: "File too large." } };
+    if (err.code === "LIMIT_FILE_SIZE") return { status: 413, body: { error: "File exceeds the maximum allowed size of 20 MB." } };
     return { status: 500, body: { error: "An unexpected error occurred." } };
   }
 
   // Inline the proposed fixed handler
   function fixedGlobalHandler(err) {
     if (err.code === "UNSUPPORTED_MIME_TYPE") return { status: 400, body: { error: err.message } };
-    if (err.code === "LIMIT_FILE_SIZE") return { status: 400, body: { error: "File too large." } };
+    if (err.code === "LIMIT_FILE_SIZE") return { status: 413, body: { error: "File exceeds the maximum allowed size of 20 MB." } };
     // body-parser parse errors: err.status=400, err.type='entity.parse.failed'
     if (err.status === 400 && err.type === "entity.parse.failed") {
       return { status: 400, body: { error: "Invalid JSON in request body." } };
@@ -364,10 +364,10 @@ describe("global error handler — body-parser parse error classification", () =
     assert.equal(result.status, 400);
   });
 
-  test("[FIX] fixed handler still returns 400 for LIMIT_FILE_SIZE", () => {
+  test("[FIX] fixed handler still returns 413 for LIMIT_FILE_SIZE (20 MB limit)", () => {
     const sizeErr = Object.assign(new Error("too big"), { code: "LIMIT_FILE_SIZE" });
     const result = fixedGlobalHandler(sizeErr);
-    assert.equal(result.status, 400);
-    assert.equal(result.body.error, "File too large.");
+    assert.equal(result.status, 413);
+    assert.equal(result.body.error, "File exceeds the maximum allowed size of 20 MB.");
   });
 });

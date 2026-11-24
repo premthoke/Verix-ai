@@ -16,10 +16,23 @@ const Upload = ({
   const navigate = useNavigate();
   const [uploadError, setUploadError] = useState(null);
 
+  // 20 MB client-side guard — matches the backend multer limit exactly.
+  // This provides immediate feedback without a round-trip to the server.
+  const MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024;
+  const MAX_FILE_SIZE_LABEL = "20 MB";
+
   const onDrop = (acceptedFiles) => {
     if (!acceptedFiles || acceptedFiles.length === 0) return;
 
     const selected = acceptedFiles[0];
+
+    if (selected.size > MAX_FILE_SIZE_BYTES) {
+      setUploadError(
+        `File is too large. Maximum allowed file size is ${MAX_FILE_SIZE_LABEL}.`
+      );
+      return;
+    }
+
     setFile(selected);
     setPreview(URL.createObjectURL(selected));
     setUploadError(null);
