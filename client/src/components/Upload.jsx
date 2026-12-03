@@ -69,14 +69,30 @@ const Upload = ({
 
     } catch (err) {
       console.error("UPLOAD ERROR:", err.message);
-      if (err.response?.status === 401) {
+      const status = err.response?.status;
+      const serverMsg =
+        typeof err.response?.data?.error === "string"
+          ? err.response.data.error
+          : null;
+
+      if (status === 401) {
         // Token expired or invalid — clear session and redirect to login
         logout();
         navigate("/login", { state: { from: "/" } });
-      } else if (err.response?.status === 503) {
-        setUploadError("AI service temporarily unavailable. Please try again.");
+      } else if (status === 413) {
+        setUploadError(
+          serverMsg || "File exceeds the maximum allowed upload or AI processing size."
+        );
+      } else if (status === 400 || status === 422) {
+        setUploadError(
+          serverMsg || "Invalid or unsupported image file. Please choose a valid image."
+        );
+      } else if (status === 503) {
+        setUploadError(
+          serverMsg || "AI service temporarily unavailable. Please try again."
+        );
       } else {
-        setUploadError(err.response?.data?.error || "Upload failed. Please try again.");
+        setUploadError("Upload failed. Please try again.");
       }
     } finally {
       setLoading(false);
