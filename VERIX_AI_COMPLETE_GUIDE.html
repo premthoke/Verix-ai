@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verix AI V2 — Complete Full-Stack Guide &amp; Interview Handbook</title>
+  <script>
+    (function () {
+      var t = "dark";
+      try {
+        var s = localStorage.getItem("verix_docs_theme");
+        if (s === "light" || s === "dark") t = s;
+      } catch (e) {}
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <style>
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-xl: 18px;
+      --sidebar-w: 290px;
+    }
+    :root, [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #090F1C;
+      --surface-1: #0F172A;
+      --surface-2: #152036;
+      --surface-code: #060B16;
+      --text-1: #F1F5F9;
+      --text-2: #94A3B8;
+      --text-3: #64748B;
+      --blue: #3B82F6;
+      --blue-text: #60A5FA;
+      --blue-soft: rgba(59, 130, 246, 0.14);
+      --blue-border: rgba(59, 130, 246, 0.35);
+      --violet: #8B5CF6;
+      --violet-text: #A78BFA;
+      --violet-soft: rgba(139, 92, 246, 0.14);
+      --green-text: #34D399;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --amber-text: #FBBF24;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --red-text: #F87171;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --border: rgba(148, 163, 184, 0.2);
+      --border-subtle: rgba(148, 163, 184, 0.12);
+      --shadow: 0 8px 24px rgba(2, 6, 23, 0.45);
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg-canvas: #F4F7FC;
+      --surface-1: #FFFFFF;
+      --surface-2: #F8FAFD;
+      --surface-code: #0F172A;
+      --text-1: #0F172A;
+      --text-2: #475569;
+      --text-3: #64748B;
+      --blue: #3B82F6;
+      --blue-text: #2563EB;
+      --blue-soft: rgba(59, 130, 246, 0.1);
+      --blue-border: rgba(59, 130, 246, 0.3);
+      --violet: #7C3AED;
+      --violet-text: #6D28D9;
+      --violet-soft: rgba(139, 92, 246, 0.1);
+      --green-text: #047857;
+      --green-soft: rgba(16, 185, 129, 0.12);
+      --amber-text: #B45309;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+      --red-text: #B91C1C;
+      --red-soft: rgba(239, 68, 68, 0.1);
+      --border: rgba(15, 23, 42, 0.14);
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text-1);
+      background: var(--bg-canvas);
+    }
+    a { color: var(--blue-text); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--blue-soft);
+      color: var(--blue-text);
+    }
+    pre {
+      position: relative;
+      margin: 14px 0;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface-code);
+      color: #E2E8F0;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(15, 23, 42, 0.85);
+      color: #E2E8F0;
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--blue); color: #60A5FA; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 20px;
+      background: var(--surface-1);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: 0.04em; }
+    .brand-mark {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--blue), var(--violet));
+      color: #fff; font-weight: 800; font-size: 14px;
+    }
+    .top-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .search-input {
+      width: 260px;
+      max-width: 50vw;
+      padding: 7px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-1);
+      font-size: 13px;
+    }
+    .search-input:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+    .btn {
+      padding: 7px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-1);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--blue); color: var(--blue-text); }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-primary:hover { color: #fff; opacity: 0.92; }
+    .mobile-toc-btn { display: none; }
+
+    /* Layout */
+    .shell { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: calc(100vh - 54px); }
+    .sidebar {
+      position: sticky;
+      top: 54px;
+      height: calc(100vh - 54px);
+      overflow-y: auto;
+      padding: 18px 14px;
+      background: var(--surface-1);
+      border-right: 1px solid var(--border);
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-3);
+      margin: 0 0 10px 8px;
+    }
+    .toc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+    .toc-link {
+      display: block;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--text-2);
+      border: 1px solid transparent;
+    }
+    .toc-link:hover { background: var(--blue-soft); color: var(--text-1); text-decoration: none; }
+    .toc-link.active { background: var(--blue-soft); border-color: var(--blue-border); color: var(--blue-text); font-weight: 600; }
+
+    .content { max-width: 1020px; width: 100%; min-width: 0; margin: 0 auto; padding: 28px 28px 80px; }
+    .hero {
+      padding: 28px;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--blue-border);
+      background: radial-gradient(600px 220px at 0% 0%, var(--blue-soft), transparent 70%), var(--surface-1);
+      margin-bottom: 24px;
+      min-width: 0;
+    }
+    .hero h1 { margin: 8px 0 10px; font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.2; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      border: 1px solid var(--blue-border); background: var(--blue-soft); color: var(--blue-text);
+    }
+    .pill-warn { border-color: rgba(245,158,11,0.4); background: var(--amber-soft); color: var(--amber-text); }
+    .pill-violet { border-color: rgba(139,92,246,0.4); background: var(--violet-soft); color: var(--violet-text); }
+    .pill-green { border-color: rgba(16,185,129,0.4); background: var(--green-soft); color: var(--green-text); }
+    .pill-red { border-color: rgba(239,68,68,0.4); background: var(--red-soft); color: var(--red-text); }
+
+    /* Collapsible Parts */
+    details.part {
+      margin-bottom: 18px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--surface-1);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    details.part > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 1.18rem;
+      font-weight: 700;
+    }
+    details.part > summary::-webkit-details-marker { display: none; }
+    details.part > summary::after { content: "▾"; font-size: 14px; color: var(--blue-text); }
+    details.part:not([open]) > summary::after { content: "▸"; }
+    .part-body { padding: 22px; }
+    .part-body h3 { margin: 22px 0 8px; color: var(--blue-text); font-size: 1.05rem; }
+    .part-body h4 { margin: 16px 0 6px; font-size: 0.96rem; color: var(--text-1); }
+    .part-body p, .part-body li { color: var(--text-2); }
+    .part-body strong { color: var(--text-1); }
+
+    .callout {
+      padding: 14px 16px;
+      margin: 14px 0;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 14px;
+    }
+    .callout-warn { border-color: rgba(245,158,11,0.45); background: var(--amber-soft); }
+    .callout-info { border-color: var(--blue-border); background: var(--blue-soft); }
+    .callout-danger { border-color: rgba(239,68,68,0.45); background: var(--red-soft); }
+
+    .table-wrap { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; margin: 14px 0; border-radius: var(--radius-md); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    th { padding: 10px 12px; background: var(--surface-2); color: var(--text-1); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border); }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--border-subtle); color: var(--text-2); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+
+    .diagram-box {
+      margin: 16px 0;
+      padding: 16px;
+      max-width: 100%;
+      min-width: 0;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      overflow-x: auto;
+    }
+    .diagram-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+
+    .qa-item {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px;
+      background: var(--surface-2);
+    }
+    .qa-item summary {
+      cursor: pointer;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text-1);
+    }
+    .qa-item div { padding: 0 14px 12px; font-size: 13.5px; color: var(--text-2); }
+
+    .glossary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin-top: 12px; }
+    .glossary-card {
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-2);
+      font-size: 13px;
+    }
+    .glossary-card strong { display: block; color: var(--blue-text); margin-bottom: 4px; }
+
+    .back-top {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--blue-border);
+      background: var(--surface-1);
+      color: var(--blue-text);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      z-index: 45;
+    }
+    .hidden { display: none !important; }
+    #searchStatus { font-size: 12px; color: var(--text-3); margin-bottom: 12px; }
+
+    @media (max-width: 920px) {
+      .shell { grid-template-columns: minmax(0, 1fr); }
+      .topbar { flex-wrap: wrap; padding: 10px 14px; }
+      .top-controls { width: 100%; }
+      .search-input { flex: 1 1 180px; width: auto; max-width: 100%; }
+      .sidebar {
+        display: none;
+        position: fixed;
+        top: 96px;
+        left: 0;
+        width: 280px;
+        max-height: calc(100vh - 96px);
+        z-index: 48;
+        box-shadow: var(--shadow);
+      }
+      .sidebar.open { display: block; }
+      .mobile-toc-btn { display: inline-flex; }
+      .content { padding: 18px 14px 70px; }
+      .part-body { padding: 16px; }
+      .glossary-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media print {
+      * { color: #000 !important; background: #fff !important; box-shadow: none !important; }
+      .topbar, .sidebar, .back-top, .copy-btn { display: none !important; }
+      .shell { display: block; }
+      .content { max-width: 100%; padding: 0; }
+      details.part { break-inside: avoid; border: 1px solid #ccc; }
+      pre { border: 1px solid #999; white-space: pre-wrap; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <button type="button" class="btn mobile-toc-btn" id="tocToggle" aria-label="Toggle table of contents">Menu</button>
+      <span class="brand-mark">V</span>
+      <span>VERIX AI V2 — COMPLETE HANDBOOK</span>
+    </div>
+    <div class="top-controls">
+      <input type="search" id="docSearch" class="search-input" placeholder="Search guide, APIs, code, Q&amp;A..." aria-label="Search documentation" />
+      <button type="button" class="btn" id="expandAllBtn">Expand All</button>
+      <button type="button" class="btn" id="collapseAllBtn">Collapse All</button>
+      <button type="button" class="btn btn-primary" id="themeBtn">Theme</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Table of Contents">
+      <div class="toc-title">Handbook Sections</div>
+      <ul class="toc-list" id="tocList">
+        <li><a class="toc-link" href="#part1">Part 1 — Project Introduction</a></li>
+        <li><a class="toc-link" href="#part2">Part 2 — System Architecture</a></li>
+        <li><a class="toc-link" href="#part3">Part 3 — Frontend Deep Dive</a></li>
+        <li><a class="toc-link" href="#part4">Part 4 — Backend Deep Dive</a></li>
+        <li><a class="toc-link" href="#part5">Part 5 — API Documentation</a></li>
+        <li><a class="toc-link" href="#part6">Part 6 — Database Deep Dive</a></li>
+        <li><a class="toc-link" href="#part7">Part 7 — Auth &amp; Security</a></li>
+        <li><a class="toc-link" href="#part8">Part 8 — AI Deepfake Detection</a></li>
+        <li><a class="toc-link" href="#part9">Part 9 — Sharp Image Prep</a></li>
+        <li><a class="toc-link" href="#part10">Part 10 — SHA-256 Cryptography</a></li>
+        <li><a class="toc-link" href="#part11">Part 11 — Blockchain &amp; Contract</a></li>
+        <li><a class="toc-link" href="#part12">Part 12 — User Workflows</a></li>
+        <li><a class="toc-link" href="#part13">Part 13 — Deployment &amp; DevOps</a></li>
+        <li><a class="toc-link" href="#part14">Part 14 — Testing &amp; Debugging</a></li>
+        <li><a class="toc-link" href="#part15">Part 15 — File-by-File Inventory</a></li>
+        <li><a class="toc-link" href="#part16">Part 16 — Interview Preparation</a></li>
+        <li><a class="toc-link" href="#part17">Part 17 — Learning Roadmap</a></li>
+        <li><a class="toc-link" href="#part18">Part 18 — Technical Glossary</a></li>
+      </ul>
+    </aside>
+
+    <main class="content">
+      <section class="hero">
+        <span class="pill">VERIX AI V2 · BRANCH verix-v2 · OFFLINE HANDBOOK</span>
+        <h1>Complete Full-Stack Architecture &amp; Interview Learning Guide</h1>
+        <p>Verified directly against the actual React, Node.js/Express, PostgreSQL, Sightengine AI, Sharp, SHA-256, and Ethereum Sepolia source code—including UI Bricks 1–6.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+          <span class="pill pill-green">8 Active API Routes</span>
+          <span class="pill pill-violet">64+ Interview Q&amp;As</span>
+          <span class="pill">87 Glossary Terms</span>
+          <span class="pill pill-warn">Zero External CDNs</span>
+        </div>
+      </section>
+
+      <div id="searchStatus" aria-live="polite"></div>
+
+      <!-- PART 1 -->
+      <details class="part" id="part1" open>
+        <summary>Part 1 — Project Introduction</summary>
+        <div class="part-body">
+          <p><strong>Verix AI V2</strong> is a full-stack <strong>AI media forensics and cryptographic provenance</strong> application. Authenticated users upload images (up to <strong>20 MB</strong>), inspect them for AI generation via <strong>Sightengine</strong>, hash the untouched original bytes using <strong>SHA-256</strong>, store a permanent UUID record in <strong>PostgreSQL</strong>, anchor the hash-to-verdict mapping on the <strong>Ethereum Sepolia</strong> smart contract (<code>MediaVerify.sol</code>), export a <strong>PDF certificate with a QR code</strong>, and share a public verification link (<code>/verify/:verificationId</code>).</p>
+
+          <h3>Why Three Technologies Work Together</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Layer</th><th>What It Proves</th><th>What It Cannot Do Alone</th></tr></thead>
+              <tbody>
+                <tr><td><strong>AI (Sightengine <code>genai</code>)</strong></td><td>Probabilistic signal estimating whether pixels show synthetic generation (<code>score &gt; 0.5 → Fake</code>).</td><td>Cannot prove file integrity over time or create an immutable audit log.</td></tr>
+                <tr><td><strong>SHA-256 Hashing</strong></td><td>Deterministic 64-hex fingerprint proving exact byte-for-byte file identity.</td><td>Cannot tell if an image is AI-generated or natural; both produce valid hashes.</td></tr>
+                <tr><td><strong>Blockchain (<code>MediaVerify</code>)</strong></td><td>Publicly readable, owner-gated Sepolia record binding <code>hash → result</code>.</td><td>Cannot inspect image pixels or store large binaries economically.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Objectives, Use Cases, Advantages &amp; Honest Limitations</h3>
+          <ul>
+            <li><strong>Use Cases:</strong> Fact-checking submitted photos, screening evidentiary images, issuing verifiable QR PDF certificates for media assets, and studying production full-stack architecture.</li>
+            <li><strong>Strengths:</strong> Dual-buffer Sharp preprocessing preserves original file hashes; PostgreSQL UUID records survive even if blockchain fails; user-scoped history protected by JWT; Dark/Light accessible UI (Bricks 1–6).</li>
+            <li><strong>Honest Limitations:</strong> AI detection is probabilistic (not absolute truth); only 7 image MIME types are supported (no video/audio); only the backend wallet can call <code>storeMedia()</code>; duplicate hashes overwrite the on-chain mapping; no rate limiting middleware; and production Render uploads currently show an unresolved <code>txHash: null</code> / <code>blockchainStatus: "failed"</code> issue.</li>
+          </ul>
+        </div>
+      </details>
+
+      <!-- PART 2 -->
+      <details class="part" id="part2" open>
+        <summary>Part 2 — Complete System Architecture</summary>
+        <div class="part-body">
+          <p>The frontend SPA runs in the browser (hosted on <strong>Vercel</strong>), communicates over HTTPS JSON/multipart with the <strong>Node.js + Express 5</strong> REST API (hosted on <strong>Render</strong>), which coordinates <strong>PostgreSQL</strong>, <strong>Sharp</strong>, <strong>Node crypto</strong>, <strong>Sightengine</strong>, and <strong>Ethereum Sepolia</strong> via <strong>Ethers.js v6</strong>.</p>
+
+          <div class="diagram-box" aria-label="Verix AI System Architecture Diagram">
+            <svg viewBox="0 0 880 390" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#3B82F6"/>
+                </marker>
+              </defs>
+              <!-- Frontend Box -->
+              <rect x="18" y="30" width="210" height="320" rx="12" fill="rgba(59,130,246,0.10)" stroke="#3B82F6" stroke-width="1.5"/>
+              <text x="123" y="56" text-anchor="middle" fill="#60A5FA" font-size="13" font-weight="700">FRONTEND (Vercel SPA)</text>
+              <rect x="34" y="75" width="178" height="44" rx="8" fill="rgba(15,23,42,0.75)" stroke="#475569"/>
+              <text x="123" y="96" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="600">React 18 + Vite 5 + Router 7</text>
+              <text x="123" y="111" text-anchor="middle" fill="#94A3B8" font-size="10">Dashboard, History, Workspace, Verify</text>
+              <rect x="34" y="135" width="178" height="44" rx="8" fill="rgba(15,23,42,0.75)" stroke="#475569"/>
+              <text x="123" y="156" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="600">AuthContext &amp; ThemeContext</text>
+              <text x="123" y="171" text-anchor="middle" fill="#94A3B8" font-size="10">localStorage (JWT, Theme)</text>
+              <rect x="34" y="195" width="178" height="44" rx="8" fill="rgba(15,23,42,0.75)" stroke="#475569"/>
+              <text x="123" y="216" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="600">Upload Guard (20 MB / 7 MIMEs)</text>
+              <text x="123" y="231" text-anchor="middle" fill="#94A3B8" font-size="10">Axios + Fetch API Calls</text>
+              <rect x="34" y="255" width="178" height="44" rx="8" fill="rgba(15,23,42,0.75)" stroke="#475569"/>
+              <text x="123" y="276" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="600">jsPDF + QRCode (Client Local)</text>
+              <text x="123" y="291" text-anchor="middle" fill="#94A3B8" font-size="10">Encodes /verify/:verificationId</text>
+
+              <!-- Backend Box -->
+              <rect x="290" y="30" width="290" height="320" rx="12" fill="rgba(139,92,246,0.10)" stroke="#8B5CF6" stroke-width="1.5"/>
+              <text x="435" y="56" text-anchor="middle" fill="#A78BFA" font-size="13" font-weight="700">BACKEND API (Render · Node + Express 5)</text>
+              <rect x="308" y="75" width="254" height="44" rx="8" fill="rgba(15,23,42,0.75)" stroke="#475569"/>
+              <text x="435" y="96" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="600">CORS + authMiddleware + Multer (20 MB RAM)</text>
+              <text x="435" y="111" text-anchor="middle" fill="#94A3B8" font-size="10">JWT Bearer check before buffering</text>
+              <rect x="308" y="135" width="120" height="58" rx="8" fill="rgba(15,23,42,0.75)" stroke="#475569"/>
+              <text x="368" y="160" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="600">Sharp Prep</text>
+              <text x="368" y="176" text-anchor="middle" fill="#94A3B8" font-size="10">&lt;= 12MB / 64MP</text>
+              <rect x="442" y="135" width="120" height="58" rx="8" fill="rgba(15,23,42,0.75)" stroke="#475569"/>
+              <text x="502" y="160" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="600">SHA-256</text>
+              <text x="502" y="176" text-anchor="middle" fill="#94A3B8" font-size="10">Original Bytes</text>
+              <rect x="308" y="210" width="254" height="54" rx="8" fill="rgba(15,23,42,0.75)" stroke="#475569"/>
+              <text x="435" y="232" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="600">Controllers (Auth, Upload, Verify)</text>
+              <text x="435" y="248" text-anchor="middle" fill="#94A3B8" font-size="10">Routes + Global Error Handler</text>
+              <rect x="308" y="280" width="254" height="50" rx="8" fill="rgba(15,23,42,0.75)" stroke="#475569"/>
+              <text x="435" y="302" text-anchor="middle" fill="#F1F5F9" font-size="11" font-weight="600">historyService &amp; blockchainService</text>
+              <text x="435" y="317" text-anchor="middle" fill="#94A3B8" font-size="10">pg Pool + Ethers.js v6</text>
+
+              <!-- External Services -->
+              <rect x="642" y="35" width="220" height="86" rx="12" fill="rgba(16,185,129,0.10)" stroke="#10B981" stroke-width="1.5"/>
+              <text x="752" y="62" text-anchor="middle" fill="#34D399" font-size="12" font-weight="700">PostgreSQL (DATABASE_URL)</text>
+              <text x="752" y="82" text-anchor="middle" fill="#CBD5E1" font-size="10">users &amp; verifications tables</text>
+              <text x="752" y="99" text-anchor="middle" fill="#94A3B8" font-size="10">Parameterized SQL + UUID</text>
+
+              <rect x="642" y="148" width="220" height="86" rx="12" fill="rgba(245,158,11,0.10)" stroke="#F59E0B" stroke-width="1.5"/>
+              <text x="752" y="175" text-anchor="middle" fill="#FBBF24" font-size="12" font-weight="700">Sightengine AI API</text>
+              <text x="752" y="195" text-anchor="middle" fill="#CBD5E1" font-size="10">POST /1.0/check.json (genai)</text>
+              <text x="752" y="212" text-anchor="middle" fill="#94A3B8" font-size="10">15s timeout · score &gt; 0.5</text>
+
+              <rect x="642" y="262" width="220" height="86" rx="12" fill="rgba(59,130,246,0.12)" stroke="#3B82F6" stroke-width="1.5"/>
+              <text x="752" y="289" text-anchor="middle" fill="#60A5FA" font-size="12" font-weight="700">Ethereum Sepolia RPC</text>
+              <text x="752" y="309" text-anchor="middle" fill="#CBD5E1" font-size="10">MediaVerify.sol (Ownable)</text>
+              <text x="752" y="326" text-anchor="middle" fill="#94A3B8" font-size="10">storeMedia / verifyMedia</text>
+
+              <!-- Arrows -->
+              <line x1="228" y1="185" x2="288" y2="185" stroke="#3B82F6" stroke-width="2" marker-end="url(#arr)"/>
+              <line x1="580" y1="88" x2="640" y2="80" stroke="#3B82F6" stroke-width="2" marker-end="url(#arr)"/>
+              <line x1="580" y1="185" x2="640" y2="188" stroke="#3B82F6" stroke-width="2" marker-end="url(#arr)"/>
+              <line x1="580" y1="305" x2="640" y2="305" stroke="#3B82F6" stroke-width="2" marker-end="url(#arr)"/>
+            </svg>
+          </div>
+        </div>
+      </details>
+
+      <!-- PART 3 -->
+      <details class="part" id="part3" open>
+        <summary>Part 3 — Frontend Deep Dive</summary>
+        <div class="part-body">
+          <p>The frontend lives in <code>client/</code> and is built with <strong>React 18</strong>, <strong>Vite 5</strong>, <strong>React Router 7</strong>, <strong>Axios</strong>, <strong>react-dropzone</strong>, <strong>jsPDF</strong>, and <strong>qrcode</strong>. All global styles live in modular CSS files using CSS custom properties for Dark (<code>#090F1C</code>) and Light (<code>#F4F7FC</code>) themes.</p>
+          <h3>Key Frontend Workflows</h3>
+          <ul>
+            <li><strong>Pre-hydration Theme:</strong> <code>client/index.html</code> runs an inline script in <code>&lt;head&gt;</code> reading <code>localStorage.getItem("verix_theme")</code> (default <code>"dark"</code>) before React mounts so there is zero flash of wrong theme. <code>ThemeContext.jsx</code> syncs toggles to <code>data-theme</code> and <code>localStorage</code>.</li>
+            <li><strong>Auth &amp; Protected Routes:</strong> <code>AuthContext.jsx</code> stores <code>verix_token</code> and <code>verix_user</code>. <code>RequireAuth</code> in <code>main.jsx</code> guards <code>/history</code>, redirecting unauthenticated users to <code>/login</code> with return state.</li>
+            <li><strong>Upload &amp; 20 MB Guard:</strong> <code>Upload.jsx</code> checks <code>validateSelectedFile()</code> (<code>&lt;= 20 MB</code> and 7 MIME types), creates/revokes preview blob URLs, and maps HTTP <code>401</code>/<code>413</code>/<code>400</code>/<code>422</code>/<code>503</code> responses cleanly.</li>
+            <li><strong>Analysis Results &amp; PDF Export:</strong> <code>AnalysisResults.jsx</code> separates AI Forensics (confidence ring + bar), Cryptographic Proof (copyable SHA-256 + <code>verificationId</code> + link to <code>/verify/:id</code>), Blockchain Provenance (Sepolia Etherscan link only when <code>txHash</code> is valid 64-hex), and <code>downloadPDF()</code> in <code>App.jsx</code> generates a local PDF with an embedded QR code.</li>
+            <li><strong>Dashboard &amp; History:</strong> <code>Dashboard.jsx</code> and <code>HistoryPage.jsx</code> fetch <code>GET /api/history</code>, compute real counts via <code>computeVerificationMetrics()</code>, and filter client-side via <code>filterVerifications()</code>, switching between a desktop audit table and mobile stacked cards at <code>860px</code>.</li>
+          </ul>
+<pre><code>// client/src/utils/workspace.js — 20 MB &amp; MIME guard matching backend multerConfig.js
+export const MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024;
+export function validateSelectedFile(file) {
+  if (!file) return { valid: false, error: "Please select an image file first." };
+  if (file.size &gt; MAX_FILE_SIZE_BYTES) {
+    return { valid: false, error: `File is too large (${formatFileSize(file.size)}). Maximum allowed file size is 20 MB.` };
+  }
+  if (file.type &amp;&amp; !ALLOWED_MIME_TYPES.has(file.type)) {
+    return { valid: false, error: `Unsupported file format (${file.type}). Accepted formats: ${SUPPORTED_IMAGE_FORMATS.join(", ")}.` };
+  }
+  return { valid: true, error: null };
+}</code></pre>
+        </div>
+      </details>
+
+      <!-- PART 4 -->
+      <details class="part" id="part4" open>
+        <summary>Part 4 — Backend Deep Dive</summary>
+        <div class="part-body">
+          <p>The backend runs on <strong>Node.js (&gt;=20.9.0)</strong> with <strong>Express 5</strong> using ES Modules (<code>"type": "module"</code>). <code>server/app.js</code> loads <code>dotenv/config</code> first (because ESM imports hoist), runs <code>await initDB()</code>, configures CORS, mounts 5 active routers under <code>/api</code>, registers a 4-argument global error handler, and starts listening on <code>PORT || 5000</code>.</p>
+          <h3>Request Lifecycle (<code>POST /api/upload</code>)</h3>
+          <p><code>Request → CORS → authMiddleware (JWT check) → multerConfig (20 MB RAM buffer) → uploadController → aiService + imagePrepareService (Sharp) + hashService (SHA-256) → historyService (PostgreSQL INSERT pending) → blockchainService (Sepolia storeMedia + tx.wait) → historyService (UPDATE confirmed/failed) → JSON Response</code></p>
+          <div class="callout callout-info">
+            <strong>Legacy Backend Files Present (Not Mounted):</strong> <code>server/routes/historyRoutes.js</code>, <code>server/routes/verify.js</code>, and <code>server/utils/fileHandler.js</code> are older unused files left in the repo; <code>server/app.js</code> mounts <code>history.js</code>, <code>verifyRoutes.js</code>, <code>uploadRoutes.js</code>, <code>auth.js</code>, and <code>publicVerify.js</code>.
+          </div>
+        </div>
+      </details>
+
+      <!-- PART 5 -->
+      <details class="part" id="part5" open>
+        <summary>Part 5 — API Documentation</summary>
+        <div class="part-body">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Request</th><th>Success Response</th><th>Errors</th><th>Caller / Handler</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>GET</code></td><td><code>/</code></td><td>No</td><td>—</td><td><code>"Backend Running 🚀"</code></td><td>—</td><td><code>app.js</code></td></tr>
+                <tr><td><code>GET</code></td><td><code>/api/test</code></td><td>No</td><td>—</td><td><code>{ message }</code></td><td>—</td><td><code>app.js</code></td></tr>
+                <tr><td><code>POST</code></td><td><code>/api/auth/register</code></td><td>No</td><td>JSON <code>{ name, email, password }</code></td><td><code>201 { token, user }</code></td><td>400, 409, 500</td><td><code>api.js</code> → <code>authController.register</code></td></tr>
+                <tr><td><code>POST</code></td><td><code>/api/auth/login</code></td><td>No</td><td>JSON <code>{ email, password }</code></td><td><code>200 { token, user }</code></td><td>400, 401, 500</td><td><code>api.js</code> → <code>authController.login</code></td></tr>
+                <tr><td><code>GET</code></td><td><code>/api/auth/me</code></td><td>JWT</td><td><code>Authorization: Bearer</code></td><td><code>200 { user }</code></td><td>401, 404, 500</td><td>(Unwired) → <code>authController.me</code></td></tr>
+                <tr><td><code>POST</code></td><td><code>/api/upload</code></td><td>JWT</td><td>Multipart <code>file</code> (&lt;=20 MB)</td><td><code>200 { verificationId, ai, hash, txHash, blockchainStatus }</code></td><td>400, 401, 413, 422, 500, 503</td><td><code>Upload.jsx</code> → <code>uploadController</code></td></tr>
+                <tr><td><code>POST</code></td><td><code>/api/verify</code></td><td>No</td><td>Multipart <code>file</code> (&lt;=20 MB)</td><td><code>200 { verified, result | message }</code></td><td>400, 413, 500</td><td><code>Upload.jsx</code> → <code>verifyController</code></td></tr>
+                <tr><td><code>GET</code></td><td><code>/api/history</code></td><td>JWT</td><td><code>Authorization: Bearer</code></td><td><code>200 Array&lt;Record&gt;</code></td><td>401, 500</td><td><code>Dashboard/History</code> → <code>routes/history.js</code></td></tr>
+                <tr><td><code>GET</code></td><td><code>/api/verify/:verificationId</code></td><td>No</td><td>UUID param</td><td><code>200 { verificationId, hash, result, confidence, verifiedAt, txHash, blockchainStatus }</code></td><td>400, 404, 500</td><td><code>VerifyPage.jsx</code> → <code>publicVerify.js</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <!-- PART 6 -->
+      <details class="part" id="part6" open>
+        <summary>Part 6 — Database Deep Dive (PostgreSQL)</summary>
+        <div class="part-body">
+          <p><code>server/db/index.js</code> configures a <code>pg.Pool</code> using <code>process.env.DATABASE_URL</code> (failing fast if missing) and runs parameterized SQL via <code>query(text, params)</code>. <code>server/db/init.js</code> runs idempotent <code>CREATE TABLE IF NOT EXISTS</code> and <code>ALTER TABLE ... ADD COLUMN IF NOT EXISTS</code> migrations at startup.</p>
+          <div class="diagram-box" aria-label="PostgreSQL ER Diagram">
+            <svg viewBox="0 0 740 245" xmlns="http://www.w3.org/2000/svg">
+              <rect x="20" y="20" width="270" height="190" rx="10" fill="rgba(59,130,246,0.10)" stroke="#3B82F6" stroke-width="1.5"/>
+              <text x="155" y="45" text-anchor="middle" fill="#60A5FA" font-size="13" font-weight="700">users</text>
+              <line x1="20" y1="55" x2="290" y2="55" stroke="#3B82F6"/>
+              <text x="35" y="78" fill="#F1F5F9" font-size="11">PK  id : SERIAL</text>
+              <text x="35" y="100" fill="#CBD5E1" font-size="11">    name : VARCHAR(100) NOT NULL</text>
+              <text x="35" y="122" fill="#CBD5E1" font-size="11">UK  email : VARCHAR(255) UNIQUE</text>
+              <text x="35" y="144" fill="#CBD5E1" font-size="11">    password_hash : VARCHAR(255)</text>
+              <text x="35" y="166" fill="#94A3B8" font-size="11">    created_at : TIMESTAMPTZ</text>
+              <text x="35" y="188" fill="#94A3B8" font-size="11">    updated_at : TIMESTAMPTZ</text>
+
+              <line x1="290" y1="115" x2="400" y2="115" stroke="#8B5CF6" stroke-width="2"/>
+              <text x="345" y="106" text-anchor="middle" fill="#A78BFA" font-size="11" font-weight="700">1 : N (CASCADE)</text>
+
+              <rect x="400" y="12" width="320" height="222" rx="10" fill="rgba(139,92,246,0.10)" stroke="#8B5CF6" stroke-width="1.5"/>
+              <text x="560" y="37" text-anchor="middle" fill="#A78BFA" font-size="13" font-weight="700">verifications</text>
+              <line x1="400" y1="47" x2="720" y2="47" stroke="#8B5CF6"/>
+              <text x="415" y="68" fill="#F1F5F9" font-size="11">PK  id : SERIAL</text>
+              <text x="415" y="88" fill="#CBD5E1" font-size="11">FK  user_id : INTEGER (nullable)</text>
+              <text x="415" y="108" fill="#CBD5E1" font-size="11">UK  verification_id : UUID DEFAULT gen_random_uuid()</text>
+              <text x="415" y="128" fill="#CBD5E1" font-size="11">    hash : VARCHAR(64) NOT NULL</text>
+              <text x="415" y="148" fill="#CBD5E1" font-size="11">    result : VARCHAR(20) NOT NULL</text>
+              <text x="415" y="168" fill="#CBD5E1" font-size="11">    confidence : NUMERIC(5,4) NOT NULL</text>
+              <text x="415" y="188" fill="#CBD5E1" font-size="11">    timestamp : TIMESTAMPTZ NOT NULL</text>
+              <text x="415" y="208" fill="#94A3B8" font-size="11">    tx_hash : VARCHAR(66) (nullable)</text>
+              <text x="415" y="226" fill="#94A3B8" font-size="11">    blockchain_status : VARCHAR(20)</text>
+            </svg>
+          </div>
+          <p><strong>User-Scoped Isolation:</strong> <code>getHistory(userId)</code> runs <code>WHERE user_id = $1 ORDER BY timestamp DESC</code> using <code>req.user.id</code> extracted from the verified JWT—never from request parameters.</p>
+        </div>
+      </details>
+
+      <!-- PART 7 -->
+      <details class="part" id="part7" open>
+        <summary>Part 7 — Authentication and Security</summary>
+        <div class="part-body">
+          <ul>
+            <li><strong>Password Hashing:</strong> <code>authController.js</code> uses <code>bcryptjs</code> with <code>BCRYPT_ROUNDS = 12</code>. Login runs <code>bcrypt.compare(password, dummyHash)</code> when the user isn't found to prevent timing-based user enumeration.</li>
+            <li><strong>JWT Flow:</strong> Signs <code>{ userId }</code> with <code>JWT_SECRET</code> and <code>JWT_EXPIRES_IN || "7d"</code>. <code>authMiddleware</code> requires <code>Authorization: Bearer &lt;token&gt;</code> and rejects missing/expired/tampered tokens with <code>401</code>.</li>
+            <li><strong>CORS &amp; Upload Defenses:</strong> <code>server/app.js</code> checks origins against an explicit allowlist regex; <code>multerConfig.js</code> enforces <code>20 MB</code> max size and 7 image MIME types; error messages never expose credentials or stack traces.</li>
+            <li><strong>Known Security Gaps:</strong> No <code>express-rate-limit</code> middleware is currently applied to auth or upload routes, and JWT storage in <code>localStorage</code> relies on strict XSS hygiene.</li>
+          </ul>
+        </div>
+      </details>
+
+      <!-- PART 8 -->
+      <details class="part" id="part8" open>
+        <summary>Part 8 — AI Deepfake Detection (Sightengine)</summary>
+        <div class="part-body">
+          <p><code>server/services/aiService.js</code> integrates with <strong>Sightengine</strong> (<code>POST https://api.sightengine.com/1.0/check.json</code>, <code>models=genai</code>) with a 15-second <code>AbortController</code> timeout.</p>
+<pre><code>// server/services/aiService.js — Score validation &amp; threshold contract
+const score = data.type?.ai_generated;
+if (score === undefined || score === null) throw createServiceError("MISSING_SCORE", "...", 500);
+if (typeof score !== "number" || !Number.isFinite(score) || score &lt; 0 || score &gt; 1) {
+  throw createServiceError("INVALID_SCORE", "...", 500);
+}
+return {
+  result: score &gt; 0.5 ? "Fake" : "Real",
+  confidence: score,
+};</code></pre>
+          <div class="callout callout-warn">
+            <strong>Probabilistic Nuance:</strong> <code>confidence</code> is the raw Sightengine <code>type.ai_generated</code> score (<code>0.0</code> = very unlikely AI, <code>1.0</code> = very likely AI). Scores strictly <code>&gt; 0.5</code> classify as <code>"Fake"</code>; <code>&lt;= 0.5</code> classify as <code>"Real"</code>. AI detection is probabilistic and never constitutes absolute mathematical proof.
+          </div>
+        </div>
+      </details>
+
+      <!-- PART 9 -->
+      <details class="part" id="part9" open>
+        <summary>Part 9 — Image Processing with Sharp</summary>
+        <div class="part-body">
+          <p><code>server/services/imagePrepareService.js</code> bridges the gap between the user upload limit (<strong>20 MB</strong>) and Sightengine's limits (<strong>12 MB</strong>, <strong>64 MP</strong>, minimum <strong>8 × 8 px</strong>) while leaving <code>originalBuffer</code> completely immutable:</p>
+          <ol>
+            <li><code>sharp.concurrency(1)</code> and <code>sharp.cache(false)</code> keep memory usage safe on Render free tier.</li>
+            <li><code>sharp(originalBuffer).metadata()</code> rejects corrupt files and <code>&lt; 8x8 px</code> images with <code>INVALID_MEDIA</code> (<code>422</code>), and extreme pixel bombs with <code>PROVIDER_FILE_TOO_LARGE</code> (<code>413</code>), <em>before</em> calling Sightengine.</li>
+            <li>If <code>bytes &lt;= 12 MB</code> and <code>pixels &lt;= 64 MP</code>, returns <code>originalBuffer</code> unchanged (<code>transformed: false</code>).</li>
+            <li>Otherwise encodes a separate <code>aiBuffer</code> targeting <code>&lt;= 10 MB</code> (<code>image/webp</code> for transparent formats, <code>image/jpeg</code> via <code>mozjpeg</code> otherwise), trying quality steps <code>[88, 78, 68]</code> first, then progressive resizing <code>[0.85, 0.7, 0.55, 0.4]</code> (preserving a <code>300px</code> soft floor when possible).</li>
+          </ol>
+        </div>
+      </details>
+
+      <!-- PART 10 -->
+      <details class="part" id="part10" open>
+        <summary>Part 10 — SHA-256 and Cryptography</summary>
+        <div class="part-body">
+          <p><code>server/services/hashService.js</code> computes a <strong>256-bit (64 hexadecimal character)</strong> digest directly from the untouched uploaded <code>Buffer</code>:</p>
+<pre><code>import crypto from "crypto";
+export const generateHash = (buffer) =&gt; {
+  return crypto.createHash("sha256").update(buffer).digest("hex");
+};</code></pre>
+          <ul>
+            <li><strong>Deterministic &amp; One-Way:</strong> Identical bytes always yield the same 64-hex string; hashing is <em>not</em> encryption and cannot reconstruct the image.</li>
+            <li><strong>Avalanche Effect:</strong> Resizing, recompressing, or changing even 1 byte produces a completely unrelated digest, which is why hashing must run on <code>originalBuffer</code> rather than <code>aiBuffer</code>.</li>
+          </ul>
+        </div>
+      </details>
+
+      <!-- PART 11 -->
+      <details class="part" id="part11" open>
+        <summary>Part 11 — Blockchain and Smart Contract (Ethereum Sepolia)</summary>
+        <div class="part-body">
+          <p><code>blockchain/contracts/MediaVerify.sol</code> is a Solidity <code>^0.8.20</code> contract inheriting OpenZeppelin <code>Ownable</code>. Only the backend owner wallet (<code>onlyOwner</code>) can write records via <code>storeMedia(hash, result)</code>, while anyone can read records gas-free via <code>verifyMedia(hash)</code>.</p>
+<pre><code>contract MediaVerify is Ownable {
+    mapping(string =&gt; string) private media;
+    event MediaStored(string indexed hash, string result, uint256 timestamp);
+    constructor(address initialOwner) Ownable(initialOwner) {}
+    function storeMedia(string memory hash, string memory result) public onlyOwner {
+        media[hash] = result;
+        emit MediaStored(hash, result, block.timestamp);
+    }
+    function verifyMedia(string memory hash) public view returns (string memory) {
+        return media[hash];
+    }
+}</code></pre>
+          <div class="callout callout-danger">
+            <strong>Unresolved Production Issue:</strong> Previous production tests on Render created valid PostgreSQL records (with AI result + SHA-256 hash) showing <code>txHash: null</code> and <code>blockchainStatus: "failed"</code>. Because <code>saveHistory()</code> inserts the row as <code>'pending'</code> <em>before</em> calling <code>submitToBlockchain()</code>, the DB record survives when Ethers.js fails prior to broadcasting. Suspected causes on Render include <code>RPC_URL</code>, <code>PRIVATE_KEY</code>, <code>CONTRACT_ADDRESS</code>, or <code>SepoliaETH</code> balance, though the exact Render error log has not yet been confirmed.
+          </div>
+        </div>
+      </details>
+
+      <!-- PART 12 -->
+      <details class="part" id="part12" open>
+        <summary>Part 12 — Complete User Workflows &amp; Sequence Diagram</summary>
+        <div class="part-body">
+          <div class="diagram-box" aria-label="Upload Pipeline Sequence Diagram">
+            <svg viewBox="0 0 860 320" xmlns="http://www.w3.org/2000/svg">
+              <g font-size="11" font-weight="700" text-anchor="middle">
+                <rect x="20" y="15" width="110" height="32" rx="6" fill="rgba(59,130,246,0.16)" stroke="#3B82F6"/>
+                <text x="75" y="35" fill="#60A5FA">React Client</text>
+                <rect x="175" y="15" width="130" height="32" rx="6" fill="rgba(139,92,246,0.16)" stroke="#8B5CF6"/>
+                <text x="240" y="35" fill="#A78BFA">Express + Auth</text>
+                <rect x="350" y="15" width="120" height="32" rx="6" fill="rgba(245,158,11,0.16)" stroke="#F59E0B"/>
+                <text x="410" y="35" fill="#FBBF24">Sharp + Sightengine</text>
+                <rect x="520" y="15" width="120" height="32" rx="6" fill="rgba(16,185,129,0.16)" stroke="#10B981"/>
+                <text x="580" y="35" fill="#34D399">PostgreSQL</text>
+                <rect x="690" y="15" width="140" height="32" rx="6" fill="rgba(59,130,246,0.16)" stroke="#3B82F6"/>
+                <text x="760" y="35" fill="#60A5FA">Sepolia MediaVerify</text>
+              </g>
+              <g stroke="#475569" stroke-dasharray="4 4">
+                <line x1="75" y1="47" x2="75" y2="300"/><line x1="240" y1="47" x2="240" y2="300"/>
+                <line x1="410" y1="47" x2="410" y2="300"/><line x1="580" y1="47" x2="580" y2="300"/>
+                <line x1="760" y1="47" x2="760" y2="300"/>
+              </g>
+              <g font-size="10.5" fill="#CBD5E1">
+                <line x1="75" y1="78" x2="236" y2="78" stroke="#3B82F6" stroke-width="1.8" marker-end="url(#arr)"/>
+                <text x="155" y="72" text-anchor="middle">1. POST /api/upload (JWT + 20MB file)</text>
+
+                <line x1="240" y1="112" x2="406" y2="112" stroke="#F59E0B" stroke-width="1.8" marker-end="url(#arr)"/>
+                <text x="325" y="106" text-anchor="middle">2. prepareImageForAI + Sightengine genai</text>
+                <line x1="410" y1="138" x2="244" y2="138" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="3 2" marker-end="url(#arr)"/>
+                <text x="325" y="132" text-anchor="middle">3. { result, confidence }</text>
+
+                <text x="240" y="164" text-anchor="middle" fill="#60A5FA">4. SHA-256(originalBuffer)</text>
+
+                <line x1="240" y1="190" x2="576" y2="190" stroke="#10B981" stroke-width="1.8" marker-end="url(#arr)"/>
+                <text x="410" y="184" text-anchor="middle">5. INSERT (status='pending') → verificationId</text>
+
+                <line x1="240" y1="226" x2="756" y2="226" stroke="#8B5CF6" stroke-width="1.8" marker-end="url(#arr)"/>
+                <text x="500" y="220" text-anchor="middle">6. storeMedia(hash, result) + tx.wait()</text>
+
+                <line x1="240" y1="260" x2="576" y2="260" stroke="#10B981" stroke-width="1.8" marker-end="url(#arr)"/>
+                <text x="410" y="254" text-anchor="middle">7. UPDATE tx_hash, status='confirmed'|'failed'</text>
+
+                <line x1="240" y1="290" x2="79" y2="290" stroke="#3B82F6" stroke-width="1.8" marker-end="url(#arr)"/>
+                <text x="155" y="284" text-anchor="middle">8. 200 JSON { verificationId, ai, hash, txHash, status }</text>
+              </g>
+            </svg>
+          </div>
+          <p>All 13 user workflows—Registration, Login, Authenticated Upload, Sharp Prep, Sightengine Inference, SHA-256 Hashing, PostgreSQL Insertion, Blockchain Submission (Success &amp; Failure), Dashboard Metrics, History Search/Filters, Public <code>/verify/:verificationId</code> Lookup, Public On-Chain File Check (<code>POST /api/verify</code>), and Local PDF+QR Generation—operate along these exact boundaries.</p>
+        </div>
+      </details>
+
+      <!-- PART 13 -->
+      <details class="part" id="part13" open>
+        <summary>Part 13 — Deployment &amp; DevOps</summary>
+        <div class="part-body">
+          <ul>
+            <li><strong>Vercel Frontend (<code>client/</code>):</strong> Builds with <code>node node_modules/vite/bin/vite.js build</code>; <code>client/vercel.json</code> rewrites <code>/(.*) → /index.html</code>; reads <code>VITE_API_URL</code> (fallback: <code>https://verix-ai-1doz.onrender.com/api</code>).</li>
+            <li><strong>Render Backend (<code>server/</code>):</strong> Runs <code>node app.js</code> on Node <code>&gt;=20.9.0</code>; requires <code>PORT</code>, <code>DATABASE_URL</code>, <code>JWT_SECRET</code>, <code>JWT_EXPIRES_IN</code>, <code>SIGHTENGINE_USER</code>, <code>SIGHTENGINE_SECRET</code>, <code>RPC_URL</code>, <code>PRIVATE_KEY</code>, and <code>CONTRACT_ADDRESS</code>.</li>
+            <li><strong>Hardhat Smart Contract (<code>blockchain/</code>):</strong> Deployed to Sepolia via <code>deploy.js</code> using <code>SEPOLIA_RPC_URL</code> and <code>PRIVATE_KEY</code> funded with <code>SepoliaETH</code>.</li>
+          </ul>
+        </div>
+      </details>
+
+      <!-- PART 14 -->
+      <details class="part" id="part14" open>
+        <summary>Part 14 — Testing &amp; Debugging</summary>
+        <div class="part-body">
+<pre><code># Backend tests (offline mocks, zero Sightengine credits or DB writes)
+node --test server/__tests__/aiService.test.js
+node --test server/__tests__/authController.test.js
+node --test server/__tests__/cors.test.js
+node --test server/__tests__/imagePrepare.test.js
+node --test server/__tests__/upload.test.js
+
+# Frontend unit &amp; mocked React integration tests + Vite production build
+node --test client/src/utils/theme.test.js client/src/utils/verifications.test.js client/src/utils/workspace.test.js client/src/__tests__/runIntegration.test.js
+npm --prefix client run build</code></pre>
+          <p><strong>What Is Not Yet Automated:</strong> Live end-to-end PostgreSQL tests, Hardhat unit tests for <code>MediaVerify.sol</code> (only starter <code>Counter.ts</code> exists), and client <code>useEffect</code> DOM hydration tests.</p>
+        </div>
+      </details>
+
+      <!-- PART 15 -->
+      <details class="part" id="part15" open>
+        <summary>Part 15 — Complete File-by-File Inventory</summary>
+        <div class="part-body">
+          <h3>Root, Showcase &amp; Auxiliary Directories</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Path</th><th>Role</th><th>Status / Notes</th></tr></thead>
+              <tbody>
+                <tr><td><code>README.md</code></td><td>Repository overview</td><td>Documents live URLs and setup; still contains some V1-era notes (<code>history.json</code>).</td></tr>
+                <tr><td><code>.gitignore</code>, <code>LICENSE</code></td><td>Repo config &amp; license</td><td>Excludes <code>node_modules</code>, <code>.env</code>, <code>dist</code>, <code>server/data/history.json</code>.</td></tr>
+                <tr><td><code>ai-service/app.py</code>, <code>utils.py</code>, <code>requirements.txt</code></td><td>Unused Flask stub</td><td>Early prototype returning hardcoded Fake 0.78; <code>utils.py</code> empty; not called by Node backend.</td></tr>
+                <tr><td><code>verix-ai-showcase/*</code></td><td>Static showcase site</td><td>Standalone marketing HTML/CSS/JS linking to Vercel demo and GitHub.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Frontend (<code>client/</code>)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Path</th><th>Responsibility</th><th>Key Consumers / Notes</th></tr></thead>
+              <tbody>
+                <tr><td><code>client/package.json</code>, <code>package-lock.json</code></td><td>Dependencies &amp; scripts</td><td>React 18, Vite 5, Router 7, Axios, Dropzone, jsPDF, QRCode.</td></tr>
+                <tr><td><code>client/index.html</code>, <code>vercel.json</code></td><td>HTML shell &amp; Vercel SPA rewrites</td><td>Inline no-flash theme script; <code>/(.*) → /index.html</code>.</td></tr>
+                <tr><td><code>client/src/main.jsx</code></td><td>Entry point &amp; routing</td><td>Wraps app in <code>ThemeProvider</code>, <code>AuthProvider</code>, <code>BrowserRouter</code>; <code>RequireAuth</code> on <code>/history</code>.</td></tr>
+                <tr><td><code>client/src/App.jsx</code>, <code>App.css</code></td><td>Root <code>/</code> view &amp; PDF export</td><td>Switches <code>Dashboard</code> vs <code>HeroSection</code>; hosts <code>#workspace</code> &amp; <code>downloadPDF()</code>.</td></tr>
+                <tr><td><code>client/src/styles/tokens.css</code>, <code>foundation.css</code>, <code>components.css</code>, <code>Home.css</code>, <code>DashboardHistory.css</code>, <code>Workspace.css</code></td><td>Cyber Intelligence CSS system</td><td>Dark/Light CSS vars, focus-visible, reduced motion, responsive grids/tables/cards.</td></tr>
+                <tr><td><code>client/src/context/AuthContext.jsx</code>, <code>ThemeContext.jsx</code></td><td>Global session &amp; theme state</td><td><code>localStorage</code> persistence for <code>verix_token</code>, <code>verix_user</code>, <code>verix_theme</code>.</td></tr>
+                <tr><td><code>client/src/components/AppShell.jsx</code>, <code>Navbar.jsx</code>, <code>ThemeToggle.jsx</code>, <code>VerificationBadges.jsx</code></td><td>Shared layout &amp; header</td><td>Sticky navbar, active link highlighting, mobile drawer, reusable badges.</td></tr>
+                <tr><td><code>client/src/components/ui/*</code> (10 files)</td><td>Reusable UI primitives</td><td><code>Alert</code>, <code>Button</code>, <code>Card</code>, <code>Divider</code>, <code>EmptyState</code>, <code>Input</code>, <code>Loader</code>, <code>SectionHeader</code>, <code>StatusBadge</code>, <code>index.js</code>.</td></tr>
+                <tr><td><code>client/src/components/home/*</code> (6 files)</td><td>Landing page sections</td><td><code>HeroSection</code>, <code>AnalysisVisual</code>, <code>CapabilitiesSection</code>, <code>HowItWorksSection</code>, <code>TrustSection</code>, <code>LandingFooter</code>.</td></tr>
+                <tr><td><code>client/src/components/Upload.jsx</code>, <code>AnalysisResults.jsx</code></td><td>Upload &amp; provenance workspace</td><td>20 MB/MIME guard, preview cleanup, separated AI/Hash/Blockchain panels.</td></tr>
+                <tr><td><code>client/src/pages/Dashboard.jsx</code>, <code>HistoryPage.jsx</code>, <code>VerifyPage.jsx</code>, <code>LoginPage.jsx</code>, <code>RegisterPage.jsx</code></td><td>Route pages</td><td>Includes exported view presenters (<code>DashboardView</code>, <code>HistoryView</code>, <code>VerifyResultView</code>).</td></tr>
+                <tr><td><code>client/src/services/api.js</code></td><td>Axios HTTP client</td><td><code>resolveBaseURL()</code>, <code>registerAPI</code>, <code>loginAPI</code>, <code>uploadAPI</code>, <code>historyAPI</code>, <code>verifyAPI</code>.</td></tr>
+                <tr><td><code>client/src/utils/*.js</code> &amp; <code>client/src/__tests__/*</code></td><td>Pure logic &amp; test suites</td><td><code>theme.js</code>, <code>verifications.js</code>, <code>workspace.js</code> + 4 test files.</td></tr>
+                <tr><td><code>client/src/pages/Home.jsx</code>, <code>History.css</code>, <code>Result.jsx</code>, <code>Verify.jsx</code>, <code>blockchain.js</code>, <code>client/client/</code></td><td>Legacy unused scaffolding</td><td>Present in repo, not imported by active routes.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Backend (<code>server/</code>) &amp; Blockchain (<code>blockchain/</code>)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Path</th><th>Responsibility</th><th>Key Details</th></tr></thead>
+              <tbody>
+                <tr><td><code>server/package.json</code>, <code>.env.example</code>, <code>app.js</code></td><td>API manifest &amp; Express 5 bootstrap</td><td><code>initDB()</code>, CORS allowlist, 5 active routers, global error handler.</td></tr>
+                <tr><td><code>server/db/index.js</code>, <code>init.js</code>, <code>seed.js</code></td><td>PostgreSQL pool, migrations &amp; seed</td><td><code>users</code> &amp; <code>verifications</code> schema, parameterized <code>query()</code>, idempotent seed.</td></tr>
+                <tr><td><code>server/middleware/authMiddleware.js</code>, <code>multerConfig.js</code></td><td>Auth &amp; upload gates</td><td>JWT Bearer check; <code>memoryStorage</code>, 20 MB limit, 7 MIME types.</td></tr>
+                <tr><td><code>server/controllers/authController.js</code>, <code>uploadController.js</code>, <code>verifyController.js</code></td><td>Request orchestration</td><td>bcrypt/JWT auth; AI→Hash→DB→Sepolia pipeline; on-chain hash check.</td></tr>
+                <tr><td><code>server/routes/auth.js</code>, <code>uploadRoutes.js</code>, <code>verifyRoutes.js</code>, <code>history.js</code>, <code>publicVerify.js</code></td><td>Active REST routers</td><td>Mounted under <code>/api</code> in <code>server/app.js</code>.</td></tr>
+                <tr><td><code>server/services/aiService.js</code>, <code>imagePrepareService.js</code>, <code>hashService.js</code>, <code>historyService.js</code>, <code>blockchainService.js</code></td><td>Core business services</td><td>Sightengine client, Sharp optimizer, SHA-256 hash, PG CRUD, Ethers.js v6.</td></tr>
+                <tr><td><code>server/abi/MediaVerify.json</code></td><td>Contract ABI</td><td>Imported by <code>blockchainService.js</code>.</td></tr>
+                <tr><td><code>server/__tests__/*.test.js</code> (5 files)</td><td>Offline backend tests</td><td><code>aiService</code>, <code>authController</code>, <code>cors</code>, <code>imagePrepare</code>, <code>upload</code>.</td></tr>
+                <tr><td><code>server/routes/historyRoutes.js</code>, <code>verify.js</code>, <code>utils/fileHandler.js</code></td><td>Legacy unused files</td><td>Not mounted in <code>server/app.js</code>.</td></tr>
+                <tr><td><code>blockchain/contracts/MediaVerify.sol</code>, <code>scripts/deploy.js</code>, <code>hardhat.config.ts</code>, <code>package.json</code>, <code>.env.example</code>, <code>README.md</code>, <code>tsconfig.json</code></td><td>Smart contract &amp; Hardhat 3</td><td><code>Ownable</code> Sepolia contract + deployment script (plus starter <code>Counter.ts</code>/<code>frontend/</code>).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <!-- PART 16 -->
+      <details class="part" id="part16" open>
+        <summary>Part 16 — Interview Preparation (Pitches, 64 Q&amp;As, Key Functions &amp; Demo Script)</summary>
+        <div class="part-body">
+          <h3>A. 30-Second Pitch</h3>
+          <div class="callout callout-info">"Verix AI is a full-stack web app built with React, Node.js, PostgreSQL, Sightengine AI, and Ethereum Sepolia. Users upload an image, get an AI manipulation verdict and confidence score, generate a SHA-256 hash of the original file, save a permanent verification ID in PostgreSQL, anchor the hash on a Solidity smart contract, and export a QR-code PDF report for public verification."</div>
+
+          <h3>B. 1-Minute Pitch</h3>
+          <div class="callout">"Verix AI combines probabilistic AI detection with cryptographic integrity and blockchain provenance. On the React/Vite frontend, users sign in with JWT, upload images up to 20 MB, view real dashboard metrics and filterable audit history, and download QR-backed PDF certificates. On the Express backend, oversized images are safely compressed into a separate buffer using Sharp to satisfy Sightengine's 12 MB and 64 MP limits while keeping the original uploaded bytes untouched for SHA-256 hashing. Each record gets a UUID in PostgreSQL and is written to our <code>MediaVerify</code> smart contract on Sepolia via Ethers.js, enabling anyone to verify authenticity via a public URL or by re-uploading the file."</div>
+
+          <h3>C. 3-Minute Technical Pitch</h3>
+          <p>Walk through the 7 stages: (1) Client dropzone 20 MB/MIME guard → (2) Express CORS + <code>authMiddleware</code> JWT check + Multer memory buffer → (3) <code>imagePrepareService.js</code> dual-buffer Sharp compression → (4) <code>aiService.js</code> Sightengine <code>genai</code> with 15s timeout &amp; <code>score &gt; 0.5</code> → (5) <code>hashService.js</code> SHA-256 on original bytes → (6) <code>historyService.js</code> PostgreSQL <code>pending</code> insert → (7) <code>blockchainService.js</code> Sepolia <code>storeMedia</code> + <code>confirmed</code>/<code>failed</code> update.</p>
+
+          <h3>D. 64 Technical Interview Questions &amp; Answers</h3>
+          <p>Filter or expand any question below (all 64 answers verified from repository code):</p>
+          <div id="qaContainer"></div>
+
+          <h3>E. Difficult Interviewer Questions</h3>
+          <details class="qa-item"><summary>Why PostgreSQL instead of MongoDB?</summary><div><code>users</code> and <code>verifications</code> have a strict relational 1:N ownership key (<code>user_id REFERENCES users(id) ON DELETE CASCADE</code>), unique constraints on email and UUID <code>verification_id</code>, and structured schema migrations in <code>init.js</code>.</div></details>
+          <details class="qa-item"><summary>Why use blockchain if PostgreSQL already stores the hash?</summary><div>A database admin can alter a private DB row. Anchoring <code>hash → result</code> on a public Sepolia smart contract provides an independent, tamper-evident lookup (<code>POST /api/verify</code>) that third parties can check without trusting our database.</div></details>
+          <details class="qa-item"><summary>Can SHA-256 prove an image is "real"?</summary><div>No. SHA-256 only proves byte-for-byte identity with a previously hashed file. A fake image also has a SHA-256 hash. AI detects synthetic signals; SHA-256 locks exact file identity.</div></details>
+          <details class="qa-item"><summary>What happens if Sightengine or Sepolia fails?</summary><div>If Sightengine fails (timeout, <code>429</code>, invalid media), <code>uploadController</code> returns HTTP <code>503</code>/<code>422</code>/<code>413</code> and writes no DB row. If Sepolia fails after AI/hashing, the DB row is updated to <code>blockchain_status = 'failed'</code> so the verification ID and AI result are preserved honestly.</div></details>
+
+          <h3>F. 18 Key Functions to Explain in Interviews</h3>
+          <ol>
+            <li><code>isOriginAllowed(origin)</code> (<code>server/app.js</code>) — CORS allowlist &amp; preview regexes.</li>
+            <li><code>authMiddleware(req, res, next)</code> (<code>server/middleware/authMiddleware.js</code>) — Bearer JWT check.</li>
+            <li><code>login(req, res)</code> (<code>server/controllers/authController.js</code>) — Timing-safe <code>dummyHash</code> compare.</li>
+            <li><code>uploadFile(req, res)</code> (<code>server/controllers/uploadController.js</code>) — Full AI → Hash → DB → Chain pipeline.</li>
+            <li><code>mapUploadErrorToHttp(error)</code> (<code>server/controllers/uploadController.js</code>) — Typed error → HTTP status mapping.</li>
+            <li><code>prepareImageForAI(buf, mime)</code> (<code>server/services/imagePrepareService.js</code>) — Dual-buffer Sharp prep.</li>
+            <li><code>detectDeepfake(buf, mime, deps)</code> (<code>server/services/aiService.js</code>) — Sightengine POST + 15s timeout + threshold.</li>
+            <li><code>classifySightengineError(status, body)</code> (<code>server/services/aiService.js</code>) — Safe upstream error translation.</li>
+            <li><code>generateHash(buffer)</code> (<code>server/services/hashService.js</code>) — Original-bytes SHA-256 digest.</li>
+            <li><code>saveHistory</code> &amp; <code>getHistory(userId)</code> (<code>server/services/historyService.js</code>) — UUID insert + user-scoped SQL.</li>
+            <li><code>getContract</code> &amp; <code>submitToBlockchain</code> (<code>server/services/blockchainService.js</code>) — Lazy Ethers.js v6 setup.</li>
+            <li><code>GET /verify/:verificationId</code> (<code>server/routes/publicVerify.js</code>) — UUID regex + PII-free lookup.</li>
+            <li><code>storeMedia</code> &amp; <code>verifyMedia</code> (<code>blockchain/contracts/MediaVerify.sol</code>) — <code>onlyOwner</code> write &amp; public view.</li>
+            <li><code>AuthProvider</code> (<code>client/src/context/AuthContext.jsx</code>) — Safe <code>localStorage</code> session + memoized callbacks.</li>
+            <li><code>ThemeProvider</code> + pre-hydration script (<code>ThemeContext.jsx</code>, <code>index.html</code>) — No-flash Dark/Light theme.</li>
+            <li><code>onDrop</code> &amp; <code>handleUpload</code> (<code>client/src/components/Upload.jsx</code>) — 20 MB/MIME guard &amp; URL cleanup.</li>
+            <li><code>computeVerificationMetrics</code> &amp; <code>filterVerifications</code> (<code>client/src/utils/verifications.js</code>) — Real KPI &amp; filter engine.</li>
+            <li><code>downloadPDF()</code> (<code>client/src/App.jsx</code>) — Client-side <code>jsPDF</code> + <code>QRCode</code> certificate export.</li>
+          </ol>
+
+          <h3>G. Interview Demo Script</h3>
+          <p>1. Show <code>/</code> (Dark/Light toggle, illustrative preview, responsive mobile menu) → 2. Show protected <code>/history</code> redirect to <code>/login</code> → 3. Explain Registration/Login JWT flow → 4. Show <code>#workspace</code> 20 MB / format client guard → 5. Walk through separated AI Forensics, SHA-256, Blockchain Provenance, and PDF+QR export → 6. Open <code>uploadController.js</code>, <code>imagePrepareService.js</code>, and <code>MediaVerify.sol</code> in editor.</p>
+        </div>
+      </details>
+
+      <!-- PART 17 -->
+      <details class="part" id="part17" open>
+        <summary>Part 17 — Beginner-to-Advanced Learning Roadmap (13 Stages)</summary>
+        <div class="part-body">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Stage</th><th>Focus Area</th><th>Why It Matters</th><th>Study Files</th><th>Checkpoint Goal</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>HTML, CSS, JS Basics</td><td>Theme tokens, layout, async JS</td><td><code>index.html</code>, <code>tokens.css</code>, <code>foundation.css</code></td><td>Explain CSS variables &amp; no-flash script.</td></tr>
+                <tr><td>2</td><td>React, Hooks &amp; Router</td><td>SPA navigation &amp; Context</td><td><code>main.jsx</code>, <code>App.jsx</code>, <code>AuthContext.jsx</code></td><td>Trace <code>RequireAuth</code> redirect flow.</td></tr>
+                <tr><td>3</td><td>Node.js &amp; Express 5</td><td>REST API, middleware, RAM upload</td><td><code>server/app.js</code>, <code>multerConfig.js</code></td><td>Explain auth before Multer &amp; error middleware.</td></tr>
+                <tr><td>4</td><td>REST APIs &amp; Axios</td><td>JSON + multipart HTTP contracts</td><td><code>services/api.js</code>, <code>server/routes/*</code></td><td>Contrast <code>400</code>, <code>401</code>, <code>413</code>, <code>422</code>, <code>503</code>.</td></tr>
+                <tr><td>5</td><td>PostgreSQL &amp; SQL</td><td>Relational integrity &amp; UUIDs</td><td><code>db/index.js</code>, <code>init.js</code>, <code>historyService.js</code></td><td>Explain parameterized SQL &amp; <code>ON DELETE CASCADE</code>.</td></tr>
+                <tr><td>6</td><td>Auth &amp; Security</td><td>Salted bcrypt &amp; JWT Bearer auth</td><td><code>authController.js</code>, <code>authMiddleware.js</code></td><td>Explain timing-safe dummy hash compare.</td></tr>
+                <tr><td>7</td><td>AI Integration</td><td>Sightengine <code>genai</code> inference</td><td><code>services/aiService.js</code></td><td>Explain <code>score &gt; 0.5</code> &amp; <code>0.0</code> vs <code>null</code>.</td></tr>
+                <tr><td>8</td><td>Sharp Image Prep</td><td>Compression without mutating original</td><td><code>imagePrepareService.js</code></td><td>Explain <code>12 MB / 64 MP</code> limits &amp; <code>aiBuffer</code>.</td></tr>
+                <tr><td>9</td><td>SHA-256 Cryptography</td><td>Deterministic 64-hex fingerprinting</td><td><code>services/hashService.js</code></td><td>Explain avalanche effect vs encryption.</td></tr>
+                <tr><td>10</td><td>Blockchain &amp; Solidity</td><td>Sepolia <code>MediaVerify</code> contract</td><td><code>MediaVerify.sol</code>, <code>blockchainService.js</code></td><td>Explain <code>onlyOwner</code> &amp; <code>pending/confirmed/failed</code>.</td></tr>
+                <tr><td>11</td><td>Deployment &amp; DevOps</td><td>Vercel + Render + Managed PG</td><td><code>vercel.json</code>, <code>.env.example</code></td><td>List env vars and CORS allowlist logic.</td></tr>
+                <tr><td>12</td><td>Testing &amp; Debugging</td><td>Offline mocks via <code>node:test</code></td><td><code>server/__tests__/*</code>, <code>client/src/__tests__/*</code></td><td>Run all suites &amp; explain <code>deps</code> injection.</td></tr>
+                <tr><td>13</td><td>Interview Mastery</td><td>Articulate architecture &amp; limits</td><td>Part 16 of this handbook</td><td>Deliver 1-min pitch &amp; 18-function walkthrough.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <!-- PART 18 -->
+      <details class="part" id="part18" open>
+        <summary>Part 18 — Glossary (87 Technical Terms)</summary>
+        <div class="part-body">
+          <input type="search" id="glossarySearch" class="search-input" style="width:100%;max-width:440px;" placeholder="Filter glossary terms (e.g. SHA-256, Multer, Sepolia)..." aria-label="Filter glossary terms" />
+          <div id="glossaryCount" style="font-size:12px;color:var(--text-3);margin-top:6px;"></div>
+          <div class="glossary-grid" id="glossaryGrid"></div>
+        </div>
+      </details>
+    </main>
+  </div>
+
+  <button type="button" class="back-top" id="backTopBtn" aria-label="Back to top">↑ Top</button>
+
+  <script>
+    (function () {
+      // ── 1. Theme Switcher ──────────────────────────────────────────────────
+      var themeBtn = document.getElementById("themeBtn");
+      function syncThemeBtn() {
+        var isDark = document.documentElement.dataset.theme !== "light";
+        themeBtn.textContent = isDark ? "Light Theme" : "Dark Theme";
+      }
+      syncThemeBtn();
+      themeBtn.addEventListener("click", function () {
+        var next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem("verix_docs_theme", next); } catch (e) {}
+        syncThemeBtn();
+      });
+
+      // ── 2. Mobile Sidebar Toggle ───────────────────────────────────────────
+      var sidebar = document.getElementById("sidebar");
+      var tocToggle = document.getElementById("tocToggle");
+      tocToggle.addEventListener("click", function () {
+        sidebar.classList.toggle("open");
+      });
+      document.querySelectorAll(".toc-link").forEach(function (link) {
+        link.addEventListener("click", function () {
+          sidebar.classList.remove("open");
+          var targetId = link.getAttribute("href").slice(1);
+          var det = document.getElementById(targetId);
+          if (det && det.tagName === "DETAILS") det.open = true;
+        });
+      });
+
+      // ── 3. Expand / Collapse All ───────────────────────────────────────────
+      var allParts = Array.prototype.slice.call(document.querySelectorAll("details.part"));
+      document.getElementById("expandAllBtn").addEventListener("click", function () {
+        allParts.forEach(function (d) { d.open = true; });
+      });
+      document.getElementById("collapseAllBtn").addEventListener("click", function () {
+        allParts.forEach(function (d) { d.open = false; });
+      });
+
+      // ── 4. Copy-Code Buttons ───────────────────────────────────────────────
+      document.querySelectorAll("pre").forEach(function (pre) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.textContent = "Copy";
+        btn.addEventListener("click", function () {
+          var code = pre.querySelector("code");
+          var text = code ? code.textContent : pre.textContent;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              btn.textContent = "Copied!";
+              setTimeout(function () { btn.textContent = "Copy"; }, 1800);
+            }).catch(function () {});
+          }
+        });
+        pre.appendChild(btn);
+      });
+
+      // ── 5. Populate 64 Interview Q&As ──────────────────────────────────────
+      var QA_LIST = [
+        ["1. What problem does Verix AI solve?", "Combines probabilistic AI deepfake detection with deterministic SHA-256 fingerprinting and Ethereum Sepolia logging to track media authenticity and file integrity."],
+        ["2. Why isn't AI detection alone enough?", "AI output is ephemeral and cannot prove whether a file shared later was modified or tampered with."],
+        ["3. What are the three verification layers?", "Sightengine AI detection, PostgreSQL verification records with UUIDs, and Ethereum Sepolia MediaVerify smart contract mapping."],
+        ["4. What does Verix AI support vs not support today?", "Supports 7 image formats up to 20 MB, JWT auth, Postgres history, Sepolia writes/reads, public UUID lookup, and PDF+QR export. Does not support video/audio or MetaMask user signing."],
+        ["5. Difference between POST /api/upload and POST /api/verify?", "/api/upload requires JWT, calls Sightengine, hashes original bytes, saves DB row, and writes on-chain. /api/verify is public, hashes the uploaded file, and reads verifyMedia(hash) on-chain."],
+        ["6. Why React Context instead of Redux?", "Only lightweight global state (AuthContext and ThemeContext) is shared, avoiding Redux boilerplate."],
+        ["7. How does RequireAuth protect /history?", "Checks useAuth().token in main.jsx and navigates to /login preserving state.from so login returns the user to /history."],
+        ["8. How do you prevent theme flash on refresh?", "An inline script in client/index.html head reads verix_theme from localStorage and sets data-theme before React mounts."],
+        ["9. Why memoize login and logout in AuthContext?", "HistoryPage and Dashboard list logout in effect dependencies; useCallback prevents infinite re-fetch loops."],
+        ["10. How does Upload.jsx prevent blob memory leaks?", "Stores URL.createObjectURL in objectUrlRef and calls URL.revokeObjectURL on file change, removal, or unmount."],
+        ["11. How is HistoryPage responsive on mobile?", "Renders a semantic audit table above 860px and switches to stacked cards at <=860px with zero horizontal overflow."],
+        ["12. Why is AnalysisVisual labeled Illustrative Sample?", "Strict honesty policy: never present sample UI data as live AI or blockchain results."],
+        ["13. Why must import 'dotenv/config' be first in server/app.js?", "ES module imports are hoisted; dotenv must run before db/index.js reads process.env.DATABASE_URL."],
+        ["14. Why parse PostgreSQL NUMERIC confidence with Number()?", "node-postgres may return NUMERIC(5,4) as a string like '0.9400'. Number() handles both strings and numbers cleanly without showing 0% for null."],
+        ["15. How does AbortController implement the 15s Sightengine timeout?", "setTimeout calls controller.abort() at 15,000ms, causing fetch to reject with AbortError mapped to TIMEOUT (503)."],
+        ["16. How does HistoryView optimize client-side filtering?", "Wraps filterVerifications() in useMemo over search, resultFilter, and blockchainFilter."],
+        ["17. What if localStorage is blocked by privacy settings?", "AuthContext and utils/theme.js catch storage exceptions and fall back cleanly to memory state and dark theme."],
+        ["18. Why run authMiddleware before Multer in uploadRoutes.js?", "Rejects unauthenticated requests with 401 before buffering up to 20 MB into server RAM."],
+        ["19. Why multer.memoryStorage() instead of diskStorage()?", "Render containers have ephemeral disks; RAM buffers work cleanly on stateless servers without temp-file leaks."],
+        ["20. How does Express 5's global error handler work?", "A 4-argument middleware (err, req, res, _next) maps LIMIT_FILE_SIZE (413), UNSUPPORTED_MIME_TYPE (400), and entity.parse.failed (400)."],
+        ["21. Why omit app.options('*', ...) in Express 5?", "path-to-regexp v8 rejects bare '*', and cors() already answers preflight OPTIONS requests with 204."],
+        ["22. Why exit(1) when DATABASE_URL is missing?", "Failing fast surfaces deployment misconfigurations immediately rather than running a broken server."],
+        ["23. How does mapUploadErrorToHttp protect secrets?", "Maps internal typed error codes to safe HTTP 4xx/5xx messages without exposing upstream keys or stack traces."],
+        ["24. Why omit manual Content-Type on Axios FormData uploads?", "Axios and the browser automatically attach multipart/form-data with the exact payload boundary."],
+        ["25. Why 201 on register vs 200 on login?", "201 Created reflects creating a new user resource; 200 OK reflects authenticating an existing account."],
+        ["26. How does GET /api/verify/:verificationId validate IDs?", "Checks a UUID regex first (400 if invalid), then queries PostgreSQL (404 if not found)."],
+        ["27. Why return 200 from /api/upload if blockchain fails?", "AI detection, SHA-256 hashing, and PostgreSQL persistence succeeded; returning blockchainStatus: 'failed' preserves the record honestly."],
+        ["28. How does resolveBaseURL() normalize VITE_API_URL?", "Strips trailing slashes and appends /api only if not already present."],
+        ["29. Why bcrypt with 12 rounds?", "Slow salted hashing makes offline brute-force cracking computationally expensive."],
+        ["30. Why compare against dummyHash when login email isn't found?", "Prevents timing side-channel attacks from revealing whether an email is registered."],
+        ["31. Why store only userId inside the JWT?", "Minimizes token size and avoids exposing PII in base64-decoded JWT claims."],
+        ["32. How does authMiddleware reject bad tokens?", "Checks 'Bearer ' prefix ('Authentication required') and wraps jwt.verify in try/catch ('Invalid or expired token')."],
+        ["33. Is server-side JWT revocation implemented?", "No; JWTs are stateless until expiration (default 7d) and client logout clears localStorage."],
+        ["34. What does GET /api/auth/me return?", "Queries id, name, email, created_at for req.user.id (omitting password_hash)."],
+        ["35. How does db/index.js prevent SQL injection?", "All queries bind user input via $1, $2 parameters rather than string interpolation."],
+        ["36. Why is verifications.user_id nullable with ON DELETE CASCADE?", "Deletes user records on user deletion while allowing pre-Brick-3 seeded rows to remain ownerless."],
+        ["37. Why have both SERIAL id and UUID verification_id?", "SERIAL id indexes internal joins fast; UUID verification_id prevents public URL enumeration."],
+        ["38. How is db/seed.js idempotent?", "Creates unique index idx_seed_unique on (hash, timestamp) and uses ON CONFLICT DO NOTHING."],
+        ["39. Why backfill NULL blockchain_status to 'legacy'?", "Distinguishes pre-Brick-7 rows from new rows where a blockchain write actually failed."],
+        ["40. Why is tx_hash VARCHAR(66)?", "'0x' (2 chars) + 64 hexadecimal chars (32 bytes) = 66 chars."],
+        ["41. Which Sightengine endpoint and model are used?", "POST https://api.sightengine.com/1.0/check.json with models=genai."],
+        ["42. How is Sightengine score mapped to result?", "score > 0.5 -> 'Fake', else 'Real'; raw [0,1] score is stored as confidence."],
+        ["43. Why validate Number.isFinite(score) instead of score || 0?", "0.0 is a valid real score; missing scores must throw MISSING_SCORE rather than defaulting to 0."],
+        ["44. How are Sightengine 429 rate limits handled?", "classifySightengineError maps HTTP 429 or rate/usage_limit types to PROVIDER_RATE_LIMIT (503)."],
+        ["45. Can Sightengine misclassify images?", "Yes; AI models are probabilistic and can have false positives or false negatives."],
+        ["46. Why set sharp.concurrency(1) and sharp.cache(false)?", "Prevents libvips memory spikes on constrained Render free-tier containers."],
+        ["47. What triggers Sharp resizing/compression?", "Images > 12 MB or > 64 MP; images < 8x8 px are rejected before calling Sightengine."],
+        ["48. Why target 10 MB when Sightengine's limit is 12 MB?", "Leaves a 2 MB safety buffer for decimal-MB vs binary-MiB and multipart header overhead."],
+        ["49. Why WebP for PNG/GIF/AVIF and JPEG for TIFF/BMP?", "WebP preserves alpha transparency efficiently; mozjpeg compresses opaque rasters tightly."],
+        ["50. How are pixel-bomb PNGs blocked?", "Sharp's input pixel limit throws during metadata()/toBuffer() and maps to HTTP 413 before network calls."],
+        ["51. Why hash originalBuffer instead of aiBuffer?", "Re-encoding changes bytes; hashing aiBuffer would break verification against the user's original file."],
+        ["52. What is the avalanche effect?", "A 1-bit change scrambles the entire SHA-256 digest, revealing any modification."],
+        ["53. Can you recover an image from its SHA-256 hash?", "No; SHA-256 is one-way hashing, not reversible encryption."],
+        ["54. Why is SHA-256 always 64 hex characters?", "256 bits / 4 bits per hex digit = 64 hex characters."],
+        ["55. Why use OpenZeppelin Ownable on MediaVerify.sol?", "Restricts storeMedia() to the backend owner wallet via onlyOwner so external wallets cannot forge records."],
+        ["56. Is verifyMedia() free and public?", "Yes; it is a public view function requiring no authentication or gas."],
+        ["57. Why initialize ethers.Contract lazily in getContract()?", "Allows the Express server to start and serve non-blockchain endpoints even if RPC env vars are missing."],
+        ["58. Why save txHash as 'pending' before tx.wait()?", "Preserves the broadcast transaction hash even if confirmation fails or times out."],
+        ["59. What if storeMedia() is called twice for the same hash?", "media[hash] overwrites with the latest result while MediaStored events keep historical logs."],
+        ["60. What is known about the unresolved Render blockchain issue?", "Production uploads returned txHash: null and blockchainStatus: 'failed'; suspected cause is Render RPC_URL / PRIVATE_KEY / CONTRACT_ADDRESS or wallet balance (unconfirmed without logs)."],
+        ["61. Why is client/vercel.json required?", "Rewrites SPA routes like /verify/:id to /index.html so refreshes don't 404."],
+        ["62. How do backend tests run offline without spending Sightengine credits?", "aiService and imagePrepareService accept deps overrides (fetchImpl, encodeCandidateFn) injected in node:test."],
+        ["63. How do frontend integration tests render JSX with zero extra test packages?", "runIntegration.test.js bundles integration.test.jsx via esbuild and runs renderToStaticMarkup + StaticRouter + mocked axios adapter."],
+        ["64. How would you scale Verix AI for high concurrency?", "Offload AI/blockchain to an async job queue, add express-rate-limit, stream uploads to object storage, and manage wallet nonces."]
+      ];
+      var qaContainer = document.getElementById("qaContainer");
+      QA_LIST.forEach(function (pair) {
+        var det = document.createElement("details");
+        det.className = "qa-item";
+        var sum = document.createElement("summary");
+        sum.textContent = pair[0];
+        var body = document.createElement("div");
+        body.textContent = pair[1];
+        det.appendChild(sum);
+        det.appendChild(body);
+        qaContainer.appendChild(det);
+      });
+
+      // ── 6. Populate 87 Glossary Terms + Search ─────────────────────────────
+      var GLOSSARY = [
+        ["AbortController", "Browser/Node API canceling Sightengine requests after 15 seconds."],
+        ["ABI", "JSON contract specification (MediaVerify.json) used by Ethers.js."],
+        ["API", "Interface allowing React client and Express backend to exchange data."],
+        ["API Endpoint", "Specific HTTP method + path such as POST /api/upload."],
+        ["Async/Await", "Syntax for writing asynchronous Promise code cleanly."],
+        ["Authentication", "Verifying user identity via password + JWT."],
+        ["Authorization", "Enforcing user-scoped access (WHERE user_id = $1)."],
+        ["Authorization Header", "HTTP header carrying Bearer <JWT>."],
+        ["Avalanche Effect", "1-bit input change completely transforms the SHA-256 output."],
+        ["Axios", "HTTP client used in client/src/services/api.js."],
+        ["bcrypt (bcryptjs)", "Password hashing with 12 salt rounds in authController.js."],
+        ["Bearer Token", "Authentication token format sent in Authorization headers."],
+        ["Block", "Confirmed batch of transactions on Ethereum."],
+        ["Blockchain", "Tamper-evident distributed ledger (Sepolia testnet)."],
+        ["Body Parser", "express.json() middleware parsing JSON request bodies."],
+        ["BrowserRouter", "React Router component managing SPA URL history."],
+        ["Buffer", "Node.js raw binary array holding uploaded image bytes in RAM."],
+        ["Cascade Delete", "ON DELETE CASCADE removes verifications when a user is deleted."],
+        ["Client-Side Guard", "Immediate 20 MB & MIME check before network upload."],
+        ["Cold Start", "Wake-up delay on idle free-tier Render containers."],
+        ["Collision Resistance", "Infeasibility of two distinct files sharing one SHA-256 hash."],
+        ["Connection Pool", "pg.Pool reusing PostgreSQL connections in server/db/index.js."],
+        ["Controller", "Request coordinator (authController, uploadController, verifyController)."],
+        ["CORS", "Origin allowlist in server/app.js controlling browser cross-origin calls."],
+        ["CSS Variables", "Design tokens (--bg-canvas, --accent-primary) powering Dark/Light themes."],
+        ["Deepfake", "Synthetic or manipulated media evaluated by AI detection."],
+        ["Dependency Injection", "Passing mock fetch/encoders via deps in tests."],
+        ["Derived Buffer (aiBuffer)", "Compressed image copy sent to Sightengine without altering original bytes."],
+        ["Deterministic", "Same binary input always yields the identical SHA-256 digest."],
+        ["dotenv", "Loads .env configuration into process.env at startup."],
+        ["Dropzone", "react-dropzone drag-and-drop image picker in Upload.jsx."],
+        ["Dummy Hash", "Constant-time bcrypt comparison hash preventing email enumeration."],
+        ["Encryption", "Reversible scrambling with a key (unlike one-way hashing)."],
+        ["Environment Variable", "Runtime secret/config stored outside source code."],
+        ["ES Modules", "Standard import/export modules enabled via type: module."],
+        ["Ethers.js", "Ethereum library calling MediaVerify from blockchainService.js."],
+        ["Ethereum", "Programmable smart-contract blockchain platform."],
+        ["Event (MediaStored)", "On-chain log emitted whenever storeMedia() writes a record."],
+        ["Express.js", "Node.js web framework serving Verix AI's REST API."],
+        ["Fetch API", "HTTP client used by aiService.js (node-fetch) and VerifyPage.jsx."],
+        ["Foreign Key (FK)", "verifications.user_id referencing users.id."],
+        ["FormData", "Multipart payload carrying uploaded files and fields."],
+        ["FOUC / Theme Flash", "Prevented by the inline head script in client/index.html."],
+        ["Gas Fee", "SepoliaETH cost paid for state-changing contract writes."],
+        ["Hardhat", "Ethereum toolchain in blockchain/ compiling and deploying MediaVerify.sol."],
+        ["Hash Function", "One-way mathematical digest algorithm (SHA-256)."],
+        ["Hexadecimal", "Base-16 notation (0-9, a-f); 64 hex chars = 256 bits."],
+        ["HTTP Status Code", "Numeric status (200, 201, 400, 401, 404, 409, 413, 422, 500, 503)."],
+        ["Idempotent", "Safe to run multiple times (initDB, seed.js)."],
+        ["Immutable", "Unchanged bytes (originalBuffer kept untouched for hashing)."],
+        ["JSX", "HTML-like React syntax compiled by Vite/esbuild."],
+        ["JWT", "Signed compact token storing { userId } for stateless auth."],
+        ["Lazy Initialization", "Creating ethers.Contract only when first needed."],
+        ["Legacy Status", "blockchain_status='legacy' backfilled for pre-Brick-7 rows."],
+        ["localStorage", "Browser persistence for verix_token, verix_user, and verix_theme."],
+        ["Mapping", "Solidity key-value storage media[hash] = result."],
+        ["Megapixel (MP)", "One million pixels (Sightengine limit: 64 MP)."],
+        ["Memory Storage", "multer.memoryStorage() storing uploads in RAM."],
+        ["Middleware", "Request pipeline step (authMiddleware, multer, error handler)."],
+        ["MIME Type", "Media format identifier (image/jpeg, image/png, etc.)."],
+        ["Mocking", "Simulating Sightengine/Axios in offline tests."],
+        ["Multipart Form Data", "HTTP encoding for binary file uploads."],
+        ["Node.js", "Server JavaScript runtime (>=20.9.0)."],
+        ["Normalized Email", "Trimmed lowercase email preventing case duplicates."],
+        ["Nullable", "Database/JSON field permitting null (e.g., txHash: null)."],
+        ["Object URL", "Browser blob: URL preview cleaned via URL.revokeObjectURL."],
+        ["Ownable", "OpenZeppelin access control restricting storeMedia() to owner."],
+        ["Parameterized Query", "SQL binding ($1, $2) eliminating SQL injection."],
+        ["PostgreSQL", "Relational SQL database storing users and verifications."],
+        ["Primary Key", "Unique row identifier (id column)."],
+        ["Private Key", "Secret wallet key signing Sepolia transactions."],
+        ["Probabilistic", "Statistical confidence score rather than absolute certainty."],
+        ["QR Code", "Scannable barcode in verix-report.pdf linking to /verify/:id."],
+        ["React Hook", "useState, useEffect, useMemo, useCallback, useRef, useId."],
+        ["Reduced Motion", "prefers-reduced-motion accessibility CSS override."],
+        ["Render", "Cloud host running server/app.js."],
+        ["REST API", "HTTP resource interface under /api."],
+        ["RPC Provider", "Node endpoint (RPC_URL) connecting Ethers.js to Sepolia."],
+        ["Salt Rounds", "bcrypt cost factor (12) hardening stored passwords."],
+        ["Sepolia Testnet", "Public Ethereum test network hosting MediaVerify."],
+        ["SHA-256", "256-bit cryptographic hash used for file fingerprinting."],
+        ["Sharp", "Fast image processing library compressing oversized uploads for AI."],
+        ["Smart Contract", "Solidity program deployed on Ethereum (MediaVerify.sol)."],
+        ["SPA", "Single-Page Application routed client-side with vercel.json rewrites."],
+        ["UUID", "Random 128-bit verification_id enabling public lookup URLs."],
+        ["Vercel", "Cloud host serving the Vite React frontend."],
+        ["Vite", "Frontend dev server and Rollup production bundler."]
+      ];
+      var glossaryGrid = document.getElementById("glossaryGrid");
+      var glossaryCount = document.getElementById("glossaryCount");
+      function renderGlossary(q) {
+        var query = (q || "").trim().toLowerCase();
+        glossaryGrid.innerHTML = "";
+        var shown = 0;
+        GLOSSARY.forEach(function (item) {
+          if (!query || item[0].toLowerCase().indexOf(query) !== -1 || item[1].toLowerCase().indexOf(query) !== -1) {
+            shown++;
+            var card = document.createElement("div");
+            card.className = "glossary-card";
+            var st = document.createElement("strong");
+            st.textContent = item[0];
+            var sp = document.createElement("span");
+            sp.textContent = item[1];
+            card.appendChild(st);
+            card.appendChild(sp);
+            glossaryGrid.appendChild(card);
+          }
+        });
+        glossaryCount.textContent = "Showing " + shown + " of " + GLOSSARY.length + " terms";
+      }
+      renderGlossary("");
+      document.getElementById("glossarySearch").addEventListener("input", function (e) {
+        renderGlossary(e.target.value);
+      });
+
+      // ── 7. Global Documentation Search ─────────────────────────────────────
+      var docSearch = document.getElementById("docSearch");
+      var searchStatus = document.getElementById("searchStatus");
+      docSearch.addEventListener("input", function (e) {
+        var q = e.target.value.trim().toLowerCase();
+        if (!q) {
+          allParts.forEach(function (p) { p.classList.remove("hidden"); });
+          searchStatus.textContent = "";
+          return;
+        }
+        var matches = 0;
+        allParts.forEach(function (p) {
+          var hit = p.textContent.toLowerCase().indexOf(q) !== -1;
+          p.classList.toggle("hidden", !hit);
+          if (hit) {
+            p.open = true;
+            matches++;
+          }
+        });
+        searchStatus.textContent = matches + " of " + allParts.length + " handbook parts match \"" + e.target.value.trim() + "\"";
+      });
+
+      // ── 8. Back to Top ─────────────────────────────────────────────────────
+      document.getElementById("backTopBtn").addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    })();
+  </script>
+</body>
+</html>
