@@ -8,6 +8,8 @@
   display: flex;
   flex-direction: column;
   background-color: var(--bg-canvas);
+  background-image: var(--bg-hero-glow);
+  background-repeat: no-repeat;
 }
 
 .verix-header-wrap {
@@ -16,7 +18,8 @@
   z-index: 40;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--surface-glass);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .verix-header-inner {
@@ -83,11 +86,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: var(--radius-md);
-  background: var(--accent-primary);
+  background: var(--accent-gradient);
   color: var(--text-on-accent);
+  box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.30);
   flex-shrink: 0;
 }
 
@@ -98,9 +102,10 @@
 }
 
 .verix-brand-name {
+  font-family: var(--font-display);
   font-size: var(--text-sm);
-  font-weight: var(--font-semibold);
-  letter-spacing: -0.01em;
+  font-weight: var(--font-bold);
+  letter-spacing: -0.02em;
   color: var(--text-primary);
 }
 
@@ -397,13 +402,16 @@
 }
 
 .verix-btn-primary {
-  background: var(--accent-primary);
+  background: var(--accent-gradient);
   color: var(--text-on-accent);
+  box-shadow: 0 4px 14px -3px rgba(37, 99, 235, 0.34);
 }
 
 .verix-btn-primary:hover:not(:disabled) {
   background: var(--accent-primary-hover);
   color: var(--text-on-accent);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px -3px rgba(37, 99, 235, 0.42);
 }
 
 .verix-btn-secondary {
@@ -469,10 +477,12 @@
   background: var(--surface-primary);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
   color: var(--text-primary);
   transition:
     background-color var(--duration-normal) var(--ease-standard),
-    border-color var(--duration-normal) var(--ease-standard);
+    border-color var(--duration-normal) var(--ease-standard),
+    box-shadow var(--duration-normal) var(--ease-standard);
 }
 
 .verix-card-elevated {
@@ -817,8 +827,9 @@
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgba(15, 23, 42, 0.48);
-  backdrop-filter: blur(4px);
+  background: rgba(15, 23, 42, 0.34);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;

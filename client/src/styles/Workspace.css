@@ -48,12 +48,13 @@
   gap: var(--space-3);
   padding: var(--space-10) var(--space-6);
   border-radius: var(--radius-lg);
-  border: 1.5px dashed var(--border-default);
-  background: var(--surface-secondary);
+  border: 1.5px dashed var(--accent-primary-border);
+  background: linear-gradient(180deg, var(--surface-secondary) 0%, var(--surface-primary) 100%);
   cursor: pointer;
   transition:
     border-color var(--duration-fast) var(--ease-standard),
-    background-color var(--duration-fast) var(--ease-standard);
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
 }
 
 .verix-dropzone:hover:not(.verix-dropzone-disabled) {

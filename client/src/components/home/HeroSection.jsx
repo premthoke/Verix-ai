@@ -4,10 +4,14 @@ import { Link } from "react-router-dom";
 const HeroSection = () => {
   return (
     <section className="verix-hero" aria-labelledby="verix-hero-heading">
-      <div className="verix-hero-kicker">AI Media Forensics &amp; Provenance</div>
+      <div className="verix-hero-kicker">
+        <span className="verix-kicker-dot" aria-hidden="true" />
+        <span>AI Media Forensics · v2</span>
+      </div>
 
       <h1 id="verix-hero-heading" className="verix-hero-title">
-        Verify digital media authenticity with cryptographic proof.
+        Verify digital media authenticity with{" "}
+        <span className="verix-hero-highlight">cryptographic proof.</span>
       </h1>
 
       <p className="verix-hero-desc">
@@ -25,10 +29,10 @@ const HeroSection = () => {
       </div>
 
       <div className="verix-hero-meta">
-        <span>Instant guest analysis</span>
-        <span>Original-file SHA-256</span>
-        <span>Sepolia hash registry</span>
-        <span>QR &amp; PDF reports</span>
+        <span className="verix-meta-pill">Instant guest analysis</span>
+        <span className="verix-meta-pill">Original-file SHA-256</span>
+        <span className="verix-meta-pill">Sepolia hash registry</span>
+        <span className="verix-meta-pill">QR &amp; PDF reports</span>
       </div>
     </section>
   );
