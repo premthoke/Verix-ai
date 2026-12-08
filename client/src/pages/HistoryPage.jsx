@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { historyAPI } from "../services/api";
+import { getReportAPI, historyAPI } from "../services/api";
 import AppShell from "../components/AppShell";
+import { jsPDF } from "jspdf";
+import QRCode from "qrcode";
 import {
   Alert,
   Button,
@@ -19,6 +21,7 @@ import {
   formatTimestamp,
   truncateMiddle,
 } from "../utils/verifications";
+import { generateVerificationPdf } from "../utils/workspace";
 import "../styles/DashboardHistory.css";
 
 const RESULT_FILTERS = [
@@ -30,9 +33,9 @@ const RESULT_FILTERS = [
 
 const BLOCKCHAIN_FILTERS = [
   { value: "all", label: "All statuses" },
-  { value: "confirmed", label: "Blockchain confirmed" },
-  { value: "pending", label: "Blockchain pending" },
-  { value: "failed", label: "Blockchain failed" },
+  { value: "confirmed", label: "Confirmed" },
+  { value: "pending", label: "Pending" },
+  { value: "failed", label: "Failed" },
 ];
 
 export const HistoryView = ({
@@ -40,6 +43,8 @@ export const HistoryView = ({
   loading = false,
   error = null,
   onRetry,
+  onDownloadReport,
+  downloadingId = null,
   initialSearch = "",
   initialResultFilter = "all",
   initialBlockchainFilter = "all",
@@ -72,7 +77,7 @@ export const HistoryView = ({
       <SectionHeader
         eyebrow="Audit Log"
         title="Verification History"
-        subtitle="Inspect your authenticated media analyses, SHA-256 fingerprints, and blockchain status."
+        subtitle="Inspect authenticated media analyses, SHA-256 digests, and blockchain provenance."
         size="lg"
         actions={
           <Link to="/#workspace" className="verix-btn verix-btn-primary verix-btn-sm">
@@ -81,7 +86,6 @@ export const HistoryView = ({
         }
       />
 
-      {/* Search & Client-Side Filters */}
       <div className="verix-history-controls">
         <Input
           placeholder="Search by verification ID, SHA-256 hash, result, or tx hash..."
@@ -136,14 +140,12 @@ export const HistoryView = ({
         )}
       </div>
 
-      {/* Loading */}
       {loading && (
         <Card padding="md">
           <Loader label="Loading verification history..." />
         </Card>
       )}
 
-      {/* Error */}
       {!loading && error && (
         <Alert variant="danger" title="Failed to load verification history">
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-3)", flexWrap: "wrap" }}>
@@ -155,13 +157,12 @@ export const HistoryView = ({
         </Alert>
       )}
 
-      {/* Empty */}
       {!loading && !error && filtered.length === 0 && (
         <EmptyState
           title={hasActiveFilters ? "No matching records" : "No verification history yet"}
           description={
             hasActiveFilters
-              ? "Try clearing your search query or adjusting the active result and blockchain filters."
+              ? "Try clearing your search query or adjusting the active filters."
               : "Upload and analyze an image in the workspace to create your first verification record."
           }
           action={
@@ -178,7 +179,6 @@ export const HistoryView = ({
         />
       )}
 
-      {/* Desktop Audit Table */}
       {!loading && !error && filtered.length > 0 && (
         <>
           <div className="verix-table-wrap">
@@ -205,7 +205,7 @@ export const HistoryView = ({
                       <td>
                         <AiResultBadge result={item.result} />
                       </td>
-                      <td>
+                      <td style={{ fontVariantNumeric: "tabular-nums" }}>
                         {confidencePct !== null ? `${confidencePct}%` : "Unavailable"}
                       </td>
                       <td className="verix-mono-cell" title={item.hash}>
@@ -219,12 +219,24 @@ export const HistoryView = ({
                       </td>
                       <td>
                         {item.verificationId ? (
-                          <Link
-                            to={`/verify/${item.verificationId}`}
-                            className="verix-btn verix-btn-outline verix-btn-sm"
-                          >
-                            Verify Page
-                          </Link>
+                          <div className="verix-inline-actions">
+                            <Link
+                              to={`/verify/${item.verificationId}`}
+                              className="verix-btn verix-btn-ghost verix-btn-sm"
+                            >
+                              Verify Page
+                            </Link>
+                            {onDownloadReport && (
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                disabled={downloadingId === item.verificationId}
+                                onClick={() => onDownloadReport(item)}
+                              >
+                                {downloadingId === item.verificationId ? "Exporting…" : "PDF"}
+                              </Button>
+                            )}
+                          </div>
                         ) : (
                           <span style={{ color: "var(--text-muted)", fontSize: "var(--text-xs)" }}>
                             Unavailable
@@ -238,7 +250,6 @@ export const HistoryView = ({
             </table>
           </div>
 
-          {/* Mobile Cards */}
           <div className="verix-history-cards">
             {filtered.map((item, index) => {
               const confidencePct = formatConfidencePercent(item.confidence);
@@ -282,9 +293,19 @@ export const HistoryView = ({
 
                   {item.verificationId && (
                     <div className="verix-history-card-foot">
+                      {onDownloadReport && (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          disabled={downloadingId === item.verificationId}
+                          onClick={() => onDownloadReport(item)}
+                        >
+                          {downloadingId === item.verificationId ? "Exporting…" : "Download PDF"}
+                        </Button>
+                      )}
                       <Link
                         to={`/verify/${item.verificationId}`}
-                        className="verix-btn verix-btn-outline verix-btn-sm"
+                        className="verix-btn verix-btn-secondary verix-btn-sm"
                       >
                         Open Public Verification
                       </Link>
@@ -307,6 +328,7 @@ const HistoryPage = () => {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [downloadingId, setDownloadingId] = useState(null);
 
   const loadHistory = useCallback(() => {
     if (!token) {
@@ -335,6 +357,43 @@ const HistoryPage = () => {
       });
   }, [token, navigate, logout]);
 
+  const handleDownloadSavedReport = useCallback(
+    async (item) => {
+      if (!token || !item?.verificationId) return;
+      setDownloadingId(item.verificationId);
+      setError(null);
+      try {
+        const res = await getReportAPI(item.verificationId, token);
+        const report = res.data;
+        const pct = formatConfidencePercent(report.confidence);
+        await generateVerificationPdf({
+          report: {
+            verificationId: report.verificationId,
+            ai: { result: report.result, confidence: report.confidence },
+            hash: report.hash,
+            blockchainStatus: report.blockchainStatus,
+          },
+          confidencePct: pct,
+          timestampText: `Recorded: ${formatTimestamp(report.verifiedAt)}`,
+          origin: window.location.origin,
+          jsPDF,
+          QRCode,
+          filename: `verix-report-${report.verificationId.slice(0, 8)}.pdf`,
+        });
+      } catch (err) {
+        if (err.response?.status === 401) {
+          logout();
+          navigate("/login", { state: { from: "/history" }, replace: true });
+        } else {
+          setError(err.response?.data?.error || "Unable to download this report.");
+        }
+      } finally {
+        setDownloadingId(null);
+      }
+    },
+    [token, logout, navigate]
+  );
+
   useEffect(() => {
     loadHistory();
   }, [loadHistory]);
@@ -346,6 +405,8 @@ const HistoryPage = () => {
         loading={loading}
         error={error}
         onRetry={loadHistory}
+        onDownloadReport={handleDownloadSavedReport}
+        downloadingId={downloadingId}
       />
     </AppShell>
   );

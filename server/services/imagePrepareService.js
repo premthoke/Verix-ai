@@ -123,6 +123,13 @@ export async function prepareImageForAI(originalBuffer, mimeType, deps = {}) {
     throw mapSharpError(err, "Image file is invalid or corrupted");
   }
 
+  if (!meta?.format || meta.format === "svg" || meta.format === "pdf") {
+    throw createTypedError(
+      "INVALID_MEDIA",
+      "Uploaded file must be a supported raster image format."
+    );
+  }
+
   const width = meta?.width;
   const height = meta?.height;
 

@@ -24,23 +24,22 @@ export const DashboardView = ({
 
   return (
     <section className="verix-dashboard" aria-label="Authenticated verification dashboard">
-      {/* Welcome Header */}
-      <div className="verix-dash-banner">
+      <div className="verix-dash-header">
         <div>
-          <div className="verix-section-eyebrow">Security Overview</div>
-          <h1 style={{ marginBottom: "var(--space-1)", fontSize: "var(--text-2xl)" }}>
+          <div className="verix-section-eyebrow">Activity Overview</div>
+          <h2 style={{ marginBottom: "4px", fontSize: "var(--text-xl)" }}>
             Welcome back, {userName || "Analyst"}
-          </h1>
+          </h2>
           <p style={{ margin: 0, fontSize: "var(--text-sm)" }}>
-            Live summary of your authenticated media verifications and on-chain status.
+            Summary of your authenticated media analyses and blockchain confirmation state.
           </p>
         </div>
 
         <div className="verix-dash-actions">
-          <a href="#workspace" className="verix-btn verix-btn-primary">
+          <a href="#workspace" className="verix-btn verix-btn-secondary verix-btn-sm">
             Analyze Media
           </a>
-          <Link to="/history" className="verix-btn verix-btn-secondary">
+          <Link to="/history" className="verix-btn verix-btn-outline verix-btn-sm">
             View Full History
           </Link>
         </div>
@@ -65,15 +64,14 @@ export const DashboardView = ({
 
       {!loading && !error && (
         <>
-          {/* KPI Metric Cards */}
           <div className="verix-metrics-grid">
             <div className="verix-metric-card">
               <div className="verix-metric-top">
                 <span className="verix-metric-label">Total Verifications</span>
-                <StatusBadge variant="info" size="sm">All</StatusBadge>
+                <StatusBadge variant="neutral" size="sm">All</StatusBadge>
               </div>
               <div className="verix-metric-value">{metrics.total}</div>
-              <div className="verix-metric-sub">User-scoped verification records</div>
+              <div className="verix-metric-sub">Account verification records</div>
             </div>
 
             <div className="verix-metric-card">
@@ -95,7 +93,7 @@ export const DashboardView = ({
                 <StatusBadge variant="failed" size="sm" dot>Fake</StatusBadge>
               </div>
               <div className="verix-metric-value">{metrics.fakeCount}</div>
-              <div className="verix-metric-sub">Flagged as AI-generated or altered</div>
+              <div className="verix-metric-sub">Flagged as AI-generated</div>
             </div>
 
             <div className="verix-metric-card">
@@ -104,7 +102,7 @@ export const DashboardView = ({
                 <StatusBadge variant="success" size="sm" dot>Confirmed</StatusBadge>
               </div>
               <div className="verix-metric-value">{metrics.confirmedCount}</div>
-              <div className="verix-metric-sub">On-chain transaction finalized</div>
+              <div className="verix-metric-sub">Finalized on Sepolia</div>
             </div>
 
             <div className="verix-metric-card">
@@ -113,7 +111,7 @@ export const DashboardView = ({
                 <StatusBadge variant="pending" size="sm" dot>Pending</StatusBadge>
               </div>
               <div className="verix-metric-value">{metrics.pendingCount}</div>
-              <div className="verix-metric-sub">Awaiting on-chain confirmation</div>
+              <div className="verix-metric-sub">Awaiting confirmation</div>
             </div>
 
             <div className="verix-metric-card">
@@ -125,24 +123,23 @@ export const DashboardView = ({
               <div className="verix-metric-sub">
                 {metrics.legacyCount > 0
                   ? `${metrics.legacyCount} legacy record(s)`
-                  : "On-chain write did not confirm"}
+                  : "Submission or tx did not confirm"}
               </div>
             </div>
           </div>
 
-          {/* Distribution & Recent Activity */}
           <div className="verix-dash-split">
             <Card padding="md">
               <SectionHeader
                 title="Verification Breakdown"
-                subtitle="Proportional distribution across recorded results."
+                subtitle="Distribution across AI verdicts and chain status."
                 size="sm"
               />
 
               {metrics.total === 0 ? (
                 <EmptyState
                   title="No records yet"
-                  description="Upload and analyze an image in the workspace below to populate distributions."
+                  description="Analyze an image in the workspace above to populate distributions."
                 />
               ) : (
                 <div className="verix-breakdown-list">
@@ -232,7 +229,7 @@ export const DashboardView = ({
               {metrics.recent.length === 0 ? (
                 <EmptyState
                   title="No recent activity"
-                  description="Your recent media analyses will appear here once submitted."
+                  description="Submitted media analyses will appear here."
                 />
               ) : (
                 <div className="verix-recent-list">
@@ -259,7 +256,7 @@ export const DashboardView = ({
                           {item.verificationId && (
                             <Link
                               to={`/verify/${item.verificationId}`}
-                              className="verix-btn verix-btn-outline verix-btn-sm"
+                              className="verix-btn verix-btn-ghost verix-btn-sm"
                             >
                               Verify
                             </Link>

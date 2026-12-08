@@ -4,12 +4,16 @@ import {
   DEFAULT_PERSISTENCE_WARNING,
   MAX_FILE_SIZE_BYTES,
   buildPdfReportMetadata,
+  clearPendingGuestSession,
+  continueAuthenticatedAction,
   executeAnalyzeUpload,
   executeVerifyLookup,
   formatFileSize,
   getSafePersistenceWarning,
   getTxExplorerUrl,
   interpretVerifyResponse,
+  readPendingGuestSession,
+  savePendingGuestSession,
   validateSelectedFile,
 } from "./workspace.js";
 
@@ -383,4 +387,89 @@ test("getSafePersistenceWarning shows safe text only when dbSynced === false and
     }),
     DEFAULT_PERSISTENCE_WARNING
   );
+});
+
+test("executeAnalyzeUpload runs guestAnalyzeFn without token and continues gated save/PDF actions cleanly after login", async () => {
+  await withMockFormData(async () => {
+    let authUploadCalled = false;
+    let guestAnalyzeCalled = false;
+    let resultState = null;
+    let uploadErrorState = null;
+    const loadingHistory = [];
+
+    const guestPayload = {
+      guest: true,
+      temporary: true,
+      verificationId: null,
+      ai: { result: "Real", confidence: 0.08 },
+      hash: "b".repeat(64),
+      txHash: null,
+      blockchainStatus: "not_recorded",
+      guestToken: "signed-guest-token",
+    };
+
+    await executeAnalyzeUpload({
+      file: VALID_SAMPLE_FILE,
+      token: null,
+      uploadFn: async () => { authUploadCalled = true; },
+      guestAnalyzeFn: async () => {
+        guestAnalyzeCalled = true;
+        return { data: guestPayload };
+      },
+      setLoading: (val) => loadingHistory.push(val),
+      setResult: (val) => { resultState = val; },
+      setUploadError: (val) => { uploadErrorState = val; },
+    });
+
+    assert.equal(guestAnalyzeCalled, true);
+    assert.equal(authUploadCalled, false);
+    assert.equal(uploadErrorState, null);
+    assert.deepEqual(resultState, guestPayload);
+    assert.deepEqual(loadingHistory, [true, false]);
+
+    // Preserve guest session across auth step
+    const sessionMem = new Map();
+    const mockSessionStorage = {
+      getItem: (k) => (sessionMem.has(k) ? sessionMem.get(k) : null),
+      setItem: (k, v) => sessionMem.set(k, String(v)),
+      removeItem: (k) => sessionMem.delete(k),
+    };
+    savePendingGuestSession(
+      { result: guestPayload, action: "download_pdf" },
+      mockSessionStorage
+    );
+    const restored = readPendingGuestSession(mockSessionStorage);
+    assert.equal(restored?.action, "download_pdf");
+    assert.equal(restored?.result?.hash, guestPayload.hash);
+    clearPendingGuestSession(mockSessionStorage);
+    assert.equal(readPendingGuestSession(mockSessionStorage), null);
+
+    // After authentication, continueAuthenticatedAction saves report & downloads PDF
+    let savedToAccount = null;
+    let downloadedReport = null;
+    const savedResponse = {
+      verificationId: "11111111-1111-4111-8111-111111111111",
+      ai: { result: "Real", confidence: 0.08 },
+      hash: guestPayload.hash,
+      txHash: `0x${"c".repeat(64)}`,
+      blockchainStatus: "confirmed",
+      dbSynced: true,
+    };
+
+    await continueAuthenticatedAction({
+      pendingAction: "download_pdf",
+      result: guestPayload,
+      token: "new-user-jwt",
+      saveReportFn: async (gToken, uToken) => {
+        assert.equal(gToken, "signed-guest-token");
+        assert.equal(uToken, "new-user-jwt");
+        return { data: savedResponse };
+      },
+      onSavedResult: (saved) => { savedToAccount = saved; },
+      onDownloadPdf: async (saved) => { downloadedReport = saved; },
+    });
+
+    assert.deepEqual(savedToAccount, savedResponse);
+    assert.deepEqual(downloadedReport, savedResponse);
+  });
 });

@@ -9,12 +9,17 @@ import { DashboardView } from "../pages/Dashboard.jsx";
 import { HistoryView } from "../pages/HistoryPage.jsx";
 import { VerifyResultView } from "../pages/VerifyPage.jsx";
 import AnalysisResults from "../components/AnalysisResults.jsx";
+import AuthGateModal from "../components/AuthGateModal.jsx";
+import { AuthProvider } from "../context/AuthContext.jsx";
 import {
   getPublicVerifyUrl,
+  getReportAPI,
+  guestAnalyzeAPI,
   historyAPI,
   loginAPI,
   registerAPI,
   resolveBaseURL,
+  saveGuestReportAPI,
   uploadAPI,
   verifyAPI,
 } from "../services/api.js";
@@ -365,8 +370,11 @@ test("API helpers preserve exact routes, methods, and Authorization headers", as
     await historyAPI("jwt-token-123");
     await uploadAPI({ fakeForm: true }, "jwt-token-123");
     await verifyAPI({ fakeForm: true });
+    await guestAnalyzeAPI({ fakeForm: true });
+    await saveGuestReportAPI("guest-tok-1", "jwt-token-123");
+    await getReportAPI("11111111-1111-4111-8111-111111111111", "jwt-token-123");
 
-    assert.equal(calls.length, 5);
+    assert.equal(calls.length, 8);
     assert.ok(calls[0].url.endsWith("/api/auth/register"));
     assert.equal(calls[0].auth, null);
     assert.ok(calls[1].url.endsWith("/api/auth/login"));
@@ -377,6 +385,12 @@ test("API helpers preserve exact routes, methods, and Authorization headers", as
     assert.equal(calls[3].auth, "Bearer jwt-token-123");
     assert.ok(calls[4].url.endsWith("/api/verify"));
     assert.equal(calls[4].auth, null);
+    assert.ok(calls[5].url.endsWith("/api/analyze/guest"));
+    assert.equal(calls[5].auth, null);
+    assert.ok(calls[6].url.endsWith("/api/reports/save"));
+    assert.equal(calls[6].auth, "Bearer jwt-token-123");
+    assert.ok(calls[7].url.endsWith("/api/reports/11111111-1111-4111-8111-111111111111"));
+    assert.equal(calls[7].auth, "Bearer jwt-token-123");
   } finally {
     axios.defaults.adapter = originalAdapter;
   }
@@ -476,4 +490,49 @@ test("AnalysisResults separates blockchainStatus from dbSynced and shows safe pe
   assert.doesNotMatch(dbFailedUnsafeHtml, /SELECT/);
   assert.doesNotMatch(dbFailedUnsafeHtml, /ECONNREFUSED/);
   assert.doesNotMatch(dbFailedUnsafeHtml, /postgresql:\/\//);
+});
+
+test("Guest AnalysisResults shows temporary notice, Not recorded blockchain badge, and gated actions; AuthGateModal preserves context", () => {
+  const guestResult = {
+    guest: true,
+    temporary: true,
+    verificationId: null,
+    ai: { result: "Real", confidence: 0.06 },
+    hash: SAMPLE_HASH_1,
+    txHash: null,
+    blockchainStatus: "not_recorded",
+    guestToken: "signed-guest-token",
+  };
+
+  const guestHtml = renderWithRouter(
+    <AnalysisResults
+      result={guestResult}
+      isAuthenticated={false}
+      onDownloadPDF={() => {}}
+      onSaveToHistory={() => {}}
+    />
+  );
+
+  assert.match(guestHtml, /Temporary Guest Analysis/);
+  assert.match(guestHtml, /Not recorded/);
+  assert.doesNotMatch(guestHtml, />Confirmed</);
+  assert.match(guestHtml, /Save to History \(Account Required\)/);
+  assert.match(guestHtml, /Download PDF Certificate \(Sign in Required\)/);
+  assert.match(guestHtml, /not cryptographic proof/i);
+
+  const modalHtml = renderWithRouter(
+    <AuthProvider>
+      <AuthGateModal
+        open={true}
+        pendingAction="download_pdf"
+        guestResult={guestResult}
+        onClose={() => {}}
+        onAuthenticated={() => {}}
+      />
+    </AuthProvider>
+  );
+  assert.match(modalHtml, /Sign in to download your PDF report/);
+  assert.match(modalHtml, /Preserved guest result/);
+  assert.match(modalHtml, /Create account/);
+  assert.match(modalHtml, /Sign in &amp; continue/);
 });

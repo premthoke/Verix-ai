@@ -1,6 +1,5 @@
 /* ==========================================================================
-   Verix AI V2 — Cyber Intelligence Design Foundation
-   Base typography, accessibility focus states, reduced motion, and theme toggle.
+   Verix AI V2 — Minimalist Typography & Base Reset
    ========================================================================== */
 
 *,
@@ -23,8 +22,8 @@ body {
   font-family: var(--font-sans);
   font-size: var(--text-base);
   line-height: var(--leading-normal);
+  letter-spacing: var(--tracking-normal);
   color: var(--text-primary);
-  background: var(--bg-ambient);
   background-color: var(--bg-canvas);
   transition:
     background-color var(--duration-normal) var(--ease-standard),
@@ -47,7 +46,6 @@ h6 {
 
 h1 {
   font-size: var(--text-3xl);
-  font-weight: var(--font-bold);
 }
 
 h2 {
@@ -111,18 +109,19 @@ pre,
 .verix-theme-toggle {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 7px 11px;
+  height: 32px;
+  padding: 0 10px;
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-default);
-  background: var(--surface-secondary);
-  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-secondary);
   font-family: var(--font-sans);
   font-size: var(--text-xs);
-  font-weight: var(--font-semibold);
+  font-weight: var(--font-medium);
   cursor: pointer;
   line-height: 1;
-  width: auto;
   margin: 0;
   transition:
     background-color var(--duration-fast) var(--ease-standard),
@@ -132,6 +131,6 @@ pre,
 
 .verix-theme-toggle:hover {
   background: var(--surface-hover);
-  border-color: var(--accent-primary-border);
-  color: var(--accent-primary-text);
+  border-color: var(--border-default);
+  color: var(--text-primary);
 }

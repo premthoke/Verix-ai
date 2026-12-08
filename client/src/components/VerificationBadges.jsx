@@ -54,6 +54,13 @@ export const BlockchainStatusBadge = ({ status }) => {
       </StatusBadge>
     );
   }
+  if (normalized === "not_recorded") {
+    return (
+      <StatusBadge variant="neutral" size="sm">
+        Not recorded
+      </StatusBadge>
+    );
+  }
   return (
     <StatusBadge variant="neutral" size="sm">
       Unavailable

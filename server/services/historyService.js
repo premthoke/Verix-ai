@@ -123,6 +123,47 @@ export const finalizeLateRevert = async (verificationId, txHash, queryFn = query
 };
 
 /**
+ * Retrieve a single verification record strictly owned by `userId`.
+ * Enforces user isolation at the SQL layer (WHERE verification_id = $1 AND user_id = $2).
+ * Returns null if the record does not exist or belongs to a different user.
+ */
+export const getOwnedReport = async (verificationId, userId, queryFn = query) => {
+  if (!verificationId || !userId) {
+    return null;
+  }
+
+  const result = await queryFn(
+    `SELECT
+       verification_id   AS "verificationId",
+       hash,
+       result,
+       confidence,
+       timestamp         AS "verifiedAt",
+       tx_hash           AS "txHash",
+       blockchain_status AS "blockchainStatus"
+     FROM verifications
+     WHERE verification_id = $1
+       AND user_id = $2`,
+    [verificationId, userId]
+  );
+
+  if (result.rows.length === 0) {
+    return null;
+  }
+
+  const row = result.rows[0];
+  return {
+    verificationId: row.verificationId,
+    hash: row.hash,
+    result: row.result,
+    confidence: parseFloat(row.confidence),
+    verifiedAt: row.verifiedAt,
+    txHash: row.txHash ?? null,
+    blockchainStatus: row.blockchainStatus ?? null,
+  };
+};
+
+/**
  * Retrieve verification records for a specific authenticated user, newest first.
  */
 export const getHistory = async (userId) => {

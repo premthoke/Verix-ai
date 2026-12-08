@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import Upload from "./components/Upload";
 import AnalysisResults from "./components/AnalysisResults";
 import AppShell from "./components/AppShell";
+import AuthGateModal from "./components/AuthGateModal";
 import Dashboard from "./pages/Dashboard";
 import HeroSection from "./components/home/HeroSection";
 import CapabilitiesSection from "./components/home/CapabilitiesSection";
@@ -10,9 +11,16 @@ import HowItWorksSection from "./components/home/HowItWorksSection";
 import TrustSection from "./components/home/TrustSection";
 import LandingFooter from "./components/home/LandingFooter";
 import { useAuth } from "./context/AuthContext";
-import { SectionHeader } from "./components/ui";
+import { getReportAPI, saveGuestReportAPI } from "./services/api";
+import { Alert, SectionHeader } from "./components/ui";
 import { formatConfidencePercent } from "./utils/verifications";
-import { buildPdfReportMetadata } from "./utils/workspace";
+import {
+  clearPendingGuestSession,
+  continueAuthenticatedAction,
+  generateVerificationPdf,
+  readPendingGuestSession,
+  savePendingGuestSession,
+} from "./utils/workspace";
 import "./App.css";
 import "./styles/Home.css";
 import "./styles/Workspace.css";
@@ -20,7 +28,7 @@ import { jsPDF } from "jspdf";
 import QRCode from "qrcode";
 
 function App() {
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, token } = useAuth();
   const location = useLocation();
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -29,6 +37,10 @@ function App() {
   const [verifyError, setVerifyError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [verifying, setVerifying] = useState(false);
+  const [savingReport, setSavingReport] = useState(false);
+  const [gateAction, setGateAction] = useState(null); // "download_pdf" | "save_history" | null
+  const [continuationError, setContinuationError] = useState(null);
+  const resumingGuestRef = useRef(false);
 
   useEffect(() => {
     if (location.hash) {
@@ -39,55 +51,194 @@ function App() {
     }
   }, [location.hash]);
 
-  const downloadPDF = async () => {
-    if (!result) return;
+  const generatePdfForResult = useCallback(
+    async (targetResult, activeToken) => {
+      if (!targetResult || !activeToken) return;
 
-    const doc = new jsPDF();
+      let reportSource = targetResult;
+      if (targetResult.verificationId) {
+        try {
+          const ownedRes = await getReportAPI(targetResult.verificationId, activeToken);
+          if (ownedRes?.data?.verificationId) {
+            reportSource = {
+              ...targetResult,
+              blockchainStatus: ownedRes.data.blockchainStatus ?? targetResult.blockchainStatus,
+              txHash: ownedRes.data.txHash ?? targetResult.txHash,
+            };
+          }
+        } catch {
+          // Use already-verified upload payload when newly promoted or during transient read errors
+        }
+      }
 
-    doc.setFontSize(18);
-    doc.text("Verix AI Verification Report", 20, 20);
+      const pdfConfidence = formatConfidencePercent(reportSource.ai?.confidence);
+      await generateVerificationPdf({
+        report: reportSource,
+        verifyResult,
+        confidencePct: pdfConfidence,
+        timestampText: `Generated: ${new Date().toLocaleString()}`,
+        origin: window.location.origin,
+        jsPDF,
+        QRCode,
+      });
+    },
+    [verifyResult]
+  );
 
-    doc.setFontSize(12);
-    const pdfConfidence = formatConfidencePercent(result.ai?.confidence);
-    const reportLines = buildPdfReportMetadata(result, verifyResult, pdfConfidence);
-    doc.text(reportLines.resultText, 20, 40);
-    doc.text(reportLines.scoreText, 20, 50);
-    doc.text(reportLines.blockchainText, 20, 60);
-    doc.text(reportLines.hashText, 20, 70);
+  const runContinuation = useCallback(
+    async ({
+      pendingAction,
+      targetResult,
+      activeToken,
+      fallbackMessage,
+      includePdfCallback = true,
+    }) => {
+      if (!targetResult || !activeToken || resumingGuestRef.current) {
+        return;
+      }
 
-    doc.text(
-      `Generated: ${new Date().toLocaleString()}`,
-      20,
-      80
-    );
+      resumingGuestRef.current = true;
+      clearPendingGuestSession();
+      setSavingReport(true);
+      setContinuationError(null);
 
-    // QR encodes the permanent public verification URL.
-    // window.location.origin works for localhost, Vercel, and any deployment.
-    // result.verificationId is the UUID from Brick 4/5 — the stable public ID.
-    const verificationUrl = `${window.location.origin}/verify/${result.verificationId}`;
-    const qrImage = await QRCode.toDataURL(verificationUrl);
+      try {
+        await continueAuthenticatedAction({
+          pendingAction,
+          result: targetResult,
+          token: activeToken,
+          saveReportFn: saveGuestReportAPI,
+          onSavedResult: (saved) => setResult(saved),
+          onDownloadPdf: includePdfCallback
+            ? (saved) => generatePdfForResult(saved, activeToken)
+            : undefined,
+        });
+      } catch (err) {
+        setContinuationError(
+          err.response?.data?.error || err.message || fallbackMessage
+        );
+      } finally {
+        resumingGuestRef.current = false;
+        setSavingReport(false);
+      }
+    },
+    [generatePdfForResult]
+  );
 
-    doc.addImage(qrImage, "PNG", 140, 40, 50, 50);
+  // If a guest authenticated via /login or /register and navigated back to /,
+  // restore preserved guest analysis context and continue their intended action cleanly.
+  useEffect(() => {
+    const pending = readPendingGuestSession();
+    if (!pending) return;
 
-    doc.save("verix-report.pdf");
+    setResult((prev) => prev || pending.result);
+
+    if (isLoggedIn && token && pending.result && !resumingGuestRef.current) {
+      runContinuation({
+        pendingAction: pending.action,
+        targetResult: pending.result,
+        activeToken: token,
+        fallbackMessage: "Could not save your guest analysis automatically.",
+      });
+    }
+  }, [isLoggedIn, token, runContinuation]);
+
+  const openAuthGate = (action) => {
+    setContinuationError(null);
+    savePendingGuestSession({ result, action });
+    setGateAction(action);
+  };
+
+  const handleCloseAuthGate = useCallback(() => {
+    clearPendingGuestSession();
+    setGateAction(null);
+  }, []);
+
+  const handleDownloadClick = async () => {
+    if (!result || savingReport) return;
+    if (!isLoggedIn || !token) {
+      openAuthGate("download_pdf");
+      return;
+    }
+
+    if (result.guest && result.guestToken && !result.verificationId) {
+      await runContinuation({
+        pendingAction: "download_pdf",
+        targetResult: result,
+        activeToken: token,
+        fallbackMessage: "Could not prepare PDF report.",
+      });
+      return;
+    }
+
+    setSavingReport(true);
+    setContinuationError(null);
+    try {
+      await generatePdfForResult(result, token);
+    } catch (err) {
+      setContinuationError(
+        err.response?.data?.error || err.message || "Could not prepare PDF report."
+      );
+    } finally {
+      setSavingReport(false);
+    }
+  };
+
+  const handleSaveToHistoryClick = async () => {
+    if (!result || savingReport) return;
+    if (!isLoggedIn || !token) {
+      openAuthGate("save_history");
+      return;
+    }
+    if (result.guest && result.guestToken && !result.verificationId) {
+      await runContinuation({
+        pendingAction: "save_history",
+        targetResult: result,
+        activeToken: token,
+        fallbackMessage: "Could not save analysis.",
+        includePdfCallback: false,
+      });
+    }
+  };
+
+  const handleModalAuthenticated = async (freshToken) => {
+    const intended = gateAction || "save_history";
+    setGateAction(null);
+    if (!result) {
+      clearPendingGuestSession();
+      return;
+    }
+
+    await runContinuation({
+      pendingAction: intended,
+      targetResult: result,
+      activeToken: freshToken,
+      fallbackMessage: "Failed to save analysis.",
+    });
   };
 
   return (
     <AppShell layout="wide">
       <div className="verix-home">
-        {isLoggedIn ? (
-          <Dashboard refreshTrigger={result?.verificationId || null} />
-        ) : (
-          <HeroSection />
-        )}
+        {!isLoggedIn && <HeroSection />}
 
         <section id="workspace" className="verix-section" aria-label="Media verification workspace">
           <SectionHeader
-            eyebrow="Live Workspace"
+            eyebrow="Verification Workspace"
             title="Analyze & Verify Media"
-            subtitle="Upload an image (up to 20 MB) to run AI detection, compute its original-file SHA-256 hash, verify on-chain, and export a PDF certificate."
+            subtitle={
+              isLoggedIn
+                ? "Upload an image to run AI inspection, anchor its SHA-256 hash on-chain, and download a PDF certificate."
+                : "Upload an image for instant guest AI analysis and SHA-256 hashing. Sign in anytime to save reports and history."
+            }
             size="lg"
           />
+
+          {continuationError && (
+            <Alert variant="danger" title="Report Action Error" style={{ marginBottom: "var(--space-4)" }}>
+              {continuationError}
+            </Alert>
+          )}
 
           <div className="verix-workspace-grid">
             <Upload
@@ -112,19 +263,38 @@ function App() {
               verifyError={verifyError}
               loading={loading}
               verifying={verifying}
-              onDownloadPDF={downloadPDF}
+              savingReport={savingReport}
+              isAuthenticated={isLoggedIn}
+              onDownloadPDF={handleDownloadClick}
+              onSaveToHistory={handleSaveToHistoryClick}
             />
           </div>
         </section>
 
-        <CapabilitiesSection />
+        {isLoggedIn && (
+          <div className="verix-section-lined">
+            <Dashboard refreshTrigger={result?.verificationId || null} />
+          </div>
+        )}
 
-        <HowItWorksSection />
-
-        <TrustSection />
+        {!isLoggedIn && (
+          <>
+            <CapabilitiesSection />
+            <HowItWorksSection />
+            <TrustSection />
+          </>
+        )}
 
         <LandingFooter />
       </div>
+
+      <AuthGateModal
+        open={Boolean(gateAction)}
+        pendingAction={gateAction || "save_history"}
+        guestResult={result}
+        onClose={handleCloseAuthGate}
+        onAuthenticated={handleModalAuthenticated}
+      />
     </AppShell>
   );
 }

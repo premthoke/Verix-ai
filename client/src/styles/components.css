@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Verix AI V2 — Global Layout & Reusable UI Component Styles
+   Verix AI V2 — Global Layout, Navigation, Settings Menu & UI Primitives
    ========================================================================== */
 
 /* ── Application Shell ───────────────────────────────────────────────────── */
@@ -7,7 +7,6 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--bg-ambient);
   background-color: var(--bg-canvas);
 }
 
@@ -21,9 +20,9 @@
 }
 
 .verix-header-inner {
-  max-width: var(--container-max);
+  max-width: var(--container-wide);
   margin: 0 auto;
-  padding: 0 var(--space-5);
+  padding: 0 var(--space-6);
 }
 
 .verix-main {
@@ -31,7 +30,7 @@
   width: 100%;
   max-width: var(--container-max);
   margin: 0 auto;
-  padding: var(--space-6) var(--space-5) var(--space-10);
+  padding: var(--space-8) var(--space-6) var(--space-16);
 }
 
 .verix-main-wide {
@@ -47,8 +46,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding-top: var(--space-8);
-  padding-bottom: var(--space-10);
+  padding-top: var(--space-10);
+  padding-bottom: var(--space-16);
 }
 
 /* ── Global Navbar ───────────────────────────────────────────────────────── */
@@ -70,7 +69,7 @@
 .verix-brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 10px;
   color: var(--text-primary);
   text-decoration: none;
   flex-shrink: 0;
@@ -84,40 +83,32 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  background: var(--accent-primary);
   color: var(--text-on-accent);
-  box-shadow: var(--shadow-xs);
   flex-shrink: 0;
 }
 
 .verix-brand-wordmark {
   display: inline-flex;
   align-items: baseline;
-  gap: var(--space-2);
+  gap: 6px;
 }
 
 .verix-brand-name {
-  font-size: var(--text-base);
-  font-weight: var(--font-bold);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  letter-spacing: -0.01em;
   color: var(--text-primary);
 }
 
-.verix-brand-tag {
+.verix-brand-version {
   font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: var(--font-semibold);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 2px 6px;
-  border-radius: var(--radius-sm);
-  background: var(--accent-primary-soft);
-  border: 1px solid var(--accent-primary-border);
-  color: var(--accent-primary-text);
+  font-size: 11px;
+  font-weight: var(--font-medium);
+  color: var(--text-muted);
 }
 
 .verix-desktop-nav {
@@ -130,16 +121,14 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
+  padding: 6px 10px;
   border-radius: var(--radius-md);
   font-size: var(--text-sm);
   font-weight: var(--font-medium);
   color: var(--text-secondary);
   text-decoration: none;
-  border: 1px solid transparent;
   transition:
     background-color var(--duration-fast) var(--ease-standard),
-    border-color var(--duration-fast) var(--ease-standard),
     color var(--duration-fast) var(--ease-standard);
 }
 
@@ -149,15 +138,14 @@
 }
 
 .verix-nav-link.active {
-  background: var(--accent-primary-soft);
-  border-color: var(--accent-primary-border);
-  color: var(--accent-primary-text);
+  background: var(--surface-secondary);
+  color: var(--text-primary);
 }
 
 .verix-navbar-right {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
 .verix-desktop-auth {
@@ -166,17 +154,33 @@
   gap: var(--space-2);
 }
 
-.verix-user-chip {
+/* ── Settings / Account Menu Popover ─────────────────────────────────────── */
+.verix-menu-anchor {
+  position: relative;
+}
+
+.verix-user-trigger {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: 4px var(--space-3) 4px 4px;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px 0 4px;
   border-radius: var(--radius-full);
-  background: var(--surface-secondary);
   border: 1px solid var(--border-subtle);
+  background: var(--surface-primary);
   color: var(--text-primary);
+  font-family: var(--font-sans);
   font-size: var(--text-xs);
   font-weight: var(--font-medium);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.verix-user-trigger:hover {
+  background: var(--surface-secondary);
+  border-color: var(--border-default);
 }
 
 .verix-user-avatar {
@@ -186,56 +190,117 @@
   width: 22px;
   height: 22px;
   border-radius: var(--radius-full);
-  background: var(--accent-secondary-soft);
-  border: 1px solid var(--accent-secondary-border);
-  color: var(--accent-secondary-text);
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary-text);
   font-size: 11px;
-  font-weight: var(--font-bold);
+  font-weight: var(--font-semibold);
   text-transform: uppercase;
 }
 
-.verix-status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px var(--space-3);
-  border-radius: var(--radius-full);
-  background: var(--status-success-bg);
-  border: 1px solid var(--status-success-border);
-  color: var(--status-success-text);
-  font-size: var(--text-xs);
+.verix-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 248px;
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-default);
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow-md);
+  z-index: 60;
+}
+
+.verix-popover-head {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: var(--space-1);
+}
+
+.verix-popover-name {
+  font-size: var(--text-sm);
   font-weight: var(--font-semibold);
-  letter-spacing: 0.02em;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.verix-status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: var(--radius-full);
-  background: var(--status-success);
+.verix-popover-sub {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.verix-popover-section {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-1) 0;
+}
+
+.verix-popover-label {
+  padding: 4px var(--space-3) 2px;
+  font-size: 11px;
+  font-weight: var(--font-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.verix-popover-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 7px var(--space-3);
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  text-align: left;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.verix-popover-item:hover {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.verix-popover-item-danger {
+  color: var(--status-danger-text);
+}
+
+.verix-popover-item-danger:hover {
+  background: var(--status-danger-bg);
+  color: var(--status-danger-text);
 }
 
 .verix-menu-btn {
   display: none;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   padding: 0;
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-default);
-  background: var(--surface-secondary);
+  border: 1px solid var(--border-subtle);
+  background: transparent;
   color: var(--text-primary);
   cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--ease-standard),
-    border-color var(--duration-fast) var(--ease-standard);
+  transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
 .verix-menu-btn:hover {
   background: var(--surface-hover);
-  border-color: var(--accent-primary-border);
 }
 
 .verix-mobile-drawer {
@@ -264,19 +329,13 @@
   border-top: 1px solid var(--border-subtle);
 }
 
-@media (max-width: 840px) {
-  .verix-status-pill {
-    display: none;
-  }
-}
-
 @media (max-width: 768px) {
   .verix-header-inner {
     padding: 0 var(--space-4);
   }
 
   .verix-main {
-    padding: var(--space-5) var(--space-4) var(--space-8);
+    padding: var(--space-6) var(--space-4) var(--space-12);
   }
 
   .verix-desktop-nav,
@@ -294,26 +353,25 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  padding: 10px var(--space-4);
+  gap: 8px;
+  padding: 8px 14px;
   border-radius: var(--radius-md);
   border: 1px solid transparent;
   font-family: var(--font-sans);
   font-size: var(--text-sm);
-  font-weight: var(--font-semibold);
-  line-height: 1.2;
+  font-weight: var(--font-medium);
+  line-height: 1.25;
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
   transition:
     background-color var(--duration-fast) var(--ease-standard),
     border-color var(--duration-fast) var(--ease-standard),
-    color var(--duration-fast) var(--ease-standard),
-    box-shadow var(--duration-fast) var(--ease-standard);
+    color var(--duration-fast) var(--ease-standard);
 }
 
 .verix-btn:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
@@ -322,55 +380,54 @@
 }
 
 .verix-btn-sm {
-  padding: 6px var(--space-3);
+  padding: 6px 11px;
   font-size: var(--text-xs);
   border-radius: var(--radius-sm);
 }
 
 .verix-btn-md {
-  padding: 10px var(--space-4);
+  padding: 9px 15px;
   font-size: var(--text-sm);
 }
 
 .verix-btn-lg {
-  padding: 12px var(--space-5);
-  font-size: var(--text-base);
+  padding: 11px 18px;
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
 }
 
 .verix-btn-primary {
   background: var(--accent-primary);
   color: var(--text-on-accent);
-  box-shadow: var(--shadow-xs);
 }
 
 .verix-btn-primary:hover:not(:disabled) {
   background: var(--accent-primary-hover);
   color: var(--text-on-accent);
-  box-shadow: var(--shadow-accent);
 }
 
 .verix-btn-secondary {
-  background: var(--surface-secondary);
+  background: var(--surface-primary);
   border-color: var(--border-default);
   color: var(--text-primary);
 }
 
 .verix-btn-secondary:hover:not(:disabled) {
-  background: var(--surface-elevated);
+  background: var(--surface-secondary);
   border-color: var(--border-strong);
   color: var(--text-primary);
 }
 
 .verix-btn-outline {
   background: transparent;
-  border-color: var(--accent-primary-border);
-  color: var(--accent-primary-text);
+  border-color: var(--border-default);
+  color: var(--text-primary);
 }
 
 .verix-btn-outline:hover:not(:disabled) {
-  background: var(--accent-primary-soft);
-  border-color: var(--accent-primary);
-  color: var(--accent-primary-text);
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
 }
 
 .verix-btn-ghost {
@@ -397,37 +454,36 @@
 }
 
 .verix-btn-success {
-  background: var(--status-success);
-  color: var(--text-on-accent);
+  background: var(--surface-primary);
+  border-color: var(--border-default);
+  color: var(--text-primary);
 }
 
 .verix-btn-success:hover:not(:disabled) {
-  filter: brightness(1.06);
-  box-shadow: var(--shadow-sm);
+  background: var(--surface-secondary);
+  border-color: var(--border-strong);
 }
 
-/* ── Cards & Elevated Panels ─────────────────────────────────────────────── */
+/* ── Surfaces / Cards ────────────────────────────────────────────────────── */
 .verix-card {
   background: var(--surface-primary);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   color: var(--text-primary);
-  box-shadow: var(--shadow-sm);
   transition:
     background-color var(--duration-normal) var(--ease-standard),
-    border-color var(--duration-normal) var(--ease-standard),
-    box-shadow var(--duration-normal) var(--ease-standard);
+    border-color var(--duration-normal) var(--ease-standard);
 }
 
 .verix-card-elevated {
   background: var(--surface-elevated);
-  box-shadow: var(--shadow-md);
+  border-color: var(--border-default);
+  box-shadow: var(--shadow-sm);
 }
 
 .verix-card-subtle {
   background: var(--surface-secondary);
   border-color: var(--border-subtle);
-  box-shadow: none;
 }
 
 .verix-card-pad-none { padding: 0; }
@@ -438,21 +494,20 @@
 /* ── Section Header / Page Title ─────────────────────────────────────────── */
 .verix-section-header {
   display: flex;
-  align-items: flex-start;
+  align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-4);
   flex-wrap: wrap;
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-6);
 }
 
 .verix-section-eyebrow {
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
-  font-weight: var(--font-semibold);
-  letter-spacing: 0.08em;
+  font-weight: var(--font-medium);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--accent-primary-text);
-  margin-bottom: var(--space-1);
+  color: var(--text-muted);
+  margin-bottom: 6px;
 }
 
 .verix-section-title {
@@ -467,9 +522,10 @@
 .verix-section-title-lg { font-size: var(--text-2xl); }
 
 .verix-section-subtitle {
-  margin: var(--space-1) 0 0;
+  margin: 6px 0 0;
   font-size: var(--text-sm);
   color: var(--text-secondary);
+  max-width: 60ch;
 }
 
 .verix-section-actions {
@@ -483,23 +539,24 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px var(--space-3);
+  padding: 3px 9px;
   border-radius: var(--radius-full);
   font-size: var(--text-xs);
-  font-weight: var(--font-semibold);
-  border: 1px solid var(--border-default);
+  font-weight: var(--font-medium);
+  border: 1px solid var(--border-subtle);
   background: var(--surface-secondary);
   color: var(--text-primary);
-  line-height: 1.2;
+  line-height: 1.3;
+  white-space: nowrap;
 }
 
 .verix-badge-md {
-  padding: 5px var(--space-3);
+  padding: 4px 10px;
   font-size: var(--text-xs);
 }
 
 .verix-badge-sm {
-  padding: 2px var(--space-2);
+  padding: 2px 8px;
   font-size: 11px;
 }
 
@@ -542,7 +599,7 @@
 
 .verix-badge-neutral {
   background: var(--surface-secondary);
-  border-color: var(--border-default);
+  border-color: var(--border-subtle);
   color: var(--text-secondary);
 }
 
@@ -550,7 +607,7 @@
 .verix-field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 6px;
   margin-top: var(--space-4);
 }
 
@@ -563,12 +620,12 @@
   margin: 0;
   font-size: var(--text-sm);
   font-weight: var(--font-medium);
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 
 .verix-input {
   width: 100%;
-  padding: 10px var(--space-3);
+  padding: 9px 12px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border-default);
   background: var(--surface-input);
@@ -588,7 +645,6 @@
 
 .verix-input:hover:not(:disabled) {
   border-color: var(--border-strong);
-  background: var(--surface-input-hover);
 }
 
 .verix-input:focus {
@@ -616,11 +672,11 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
+  padding: 12px 14px;
   border-radius: var(--radius-md);
   font-size: var(--text-sm);
   line-height: var(--leading-normal);
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-subtle);
   background: var(--surface-secondary);
   color: var(--text-primary);
 }
@@ -671,7 +727,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-3);
-  padding: var(--space-6) 0;
+  padding: var(--space-8) 0;
   color: var(--text-secondary);
   font-size: var(--text-sm);
 }
@@ -689,13 +745,13 @@
   border-style: solid;
   border-color: var(--gauge-track);
   border-top-color: var(--accent-primary);
-  animation: verix-spin 0.85s linear infinite;
+  animation: verix-spin 0.8s linear infinite;
   flex-shrink: 0;
 }
 
 .verix-spinner-sm { width: 16px; height: 16px; border-width: 2px; }
-.verix-spinner-md { width: 28px; height: 28px; border-width: 3px; }
-.verix-spinner-lg { width: 40px; height: 40px; border-width: 3.5px; }
+.verix-spinner-md { width: 24px; height: 24px; border-width: 2.5px; }
+.verix-spinner-lg { width: 34px; height: 34px; border-width: 3px; }
 
 @keyframes verix-spin {
   to {
@@ -713,24 +769,24 @@
   padding: var(--space-10) var(--space-6);
   border-radius: var(--radius-lg);
   border: 1px dashed var(--border-default);
-  background: var(--surface-secondary);
+  background: transparent;
 }
 
 .verix-empty-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   border-radius: var(--radius-md);
-  background: var(--accent-primary-soft);
-  color: var(--accent-primary-text);
+  background: var(--surface-secondary);
+  color: var(--text-muted);
   margin-bottom: var(--space-1);
 }
 
 .verix-empty-title {
   margin: 0;
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   font-weight: var(--font-semibold);
   color: var(--text-primary);
 }
@@ -748,26 +804,88 @@
 
 /* ── Divider ─────────────────────────────────────────────────────────────── */
 .verix-divider {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  border: 0;
+  border: none;
+  border-top: 1px solid var(--border-subtle);
   margin: var(--space-5) 0;
 }
 
 .verix-divider-sm { margin: var(--space-3) 0; }
 .verix-divider-lg { margin: var(--space-8) 0; }
 
-.verix-divider-line {
-  flex: 1 1 auto;
-  height: 1px;
-  background: var(--border-subtle);
+/* ── Authentication Gate Modal ───────────────────────────────────────────── */
+.verix-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
 }
 
-.verix-divider-label {
-  font-size: var(--text-xs);
+.verix-modal {
+  width: 100%;
+  max-width: 440px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-default);
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.verix-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.verix-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--surface-secondary);
+  border: 1px solid var(--border-subtle);
+}
+
+.verix-tab-btn {
+  padding: 7px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
   font-weight: var(--font-medium);
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
+}
+
+.verix-tab-btn.active {
+  background: var(--surface-primary);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-xs);
+}
+
+.verix-guest-context-strip {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-secondary);
+  border: 1px solid var(--border-subtle);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
 }

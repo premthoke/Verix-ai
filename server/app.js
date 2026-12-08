@@ -14,6 +14,7 @@ import verifyRoutes from "./routes/verifyRoutes.js";
 import historyRoutes from "./routes/history.js";
 import authRoutes from "./routes/auth.js";
 import publicVerifyRoutes from "./routes/publicVerify.js";
+import reportRoutes from "./routes/reportRoutes.js";
 
 // ── Startup validation ────────────────────────────────────────────────────────
 // Fail fast when essential secrets/database cannot operate safely.
@@ -108,6 +109,7 @@ app.use("/api", verifyRoutes);
 app.use("/api", historyRoutes);
 app.use("/api", authRoutes);
 app.use("/api", publicVerifyRoutes);
+app.use("/api", reportRoutes);
 
 app.get("/", (req, res) => {
   res.send("Backend Running 🚀");

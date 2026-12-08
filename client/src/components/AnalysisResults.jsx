@@ -2,16 +2,13 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Alert, Button, Card, EmptyState, Loader, StatusBadge } from "./ui";
 import { AiResultBadge, BlockchainStatusBadge } from "./VerificationBadges";
-import { formatConfidencePercent } from "../utils/verifications";
+import { describeBlockchainStatus, formatConfidencePercent } from "../utils/verifications";
 import {
   formatFileSize,
   getSafePersistenceWarning,
   getTxExplorerUrl,
   interpretVerifyResponse,
 } from "../utils/workspace";
-
-const RING_RADIUS = 34;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 const CopyButton = ({ value, label = "Copy", copiedKey, activeKey, onCopy }) => {
   if (!value || typeof navigator === "undefined" || !navigator.clipboard) return null;
@@ -36,29 +33,31 @@ const AnalysisResults = ({
   verifyError,
   loading = false,
   verifying = false,
+  savingReport = false,
+  isAuthenticated = false,
   onDownloadPDF,
+  onSaveToHistory,
 }) => {
   const [copiedKey, setCopiedKey] = useState(null);
 
-  const isBusy = Boolean(loading || verifying);
+  const isBusy = Boolean(loading || verifying || savingReport);
   const hasAnyOutput = Boolean(preview || result || verifyResult || verifyError);
 
   const confidencePct = formatConfidencePercent(result?.ai?.confidence);
-  const ringOffset =
-    confidencePct !== null
-      ? RING_CIRCUMFERENCE - (RING_CIRCUMFERENCE * confidencePct) / 100
-      : RING_CIRCUMFERENCE;
-
   const aiLabel = result?.ai?.result;
   const normalizedAi = typeof aiLabel === "string" ? aiLabel.trim().toLowerCase() : "";
   const aiInsight =
     normalizedAi === "fake"
-      ? "Signals associated with AI generation or manipulation were detected."
+      ? "Signals associated with AI generation or manipulation were detected. Analytical estimate only — not cryptographic proof of authenticity."
       : normalizedAi === "suspicious"
-      ? "Inconclusive or mixed forensic signals were detected; manual review is recommended."
+      ? "Inconclusive or mixed forensic signals were detected; manual review is recommended. Not cryptographic proof."
       : normalizedAi === "real"
-      ? "No synthetic manipulation signals were flagged by the AI detector."
+      ? "No synthetic manipulation signals were flagged by AI detection. Analytical estimate only — not cryptographic proof."
       : "Classification details unavailable.";
+
+  const isGuestResult = Boolean(result?.guest || (!result?.verificationId && result?.ai && !isAuthenticated));
+  const resolvedBlockchainStatus =
+    result?.blockchainStatus ?? (isGuestResult ? "not_recorded" : null);
 
   const parsedVerify = interpretVerifyResponse(verifyResult);
   const explorerUrl = getTxExplorerUrl(result?.txHash);
@@ -78,25 +77,29 @@ const AnalysisResults = ({
     <Card padding="md" className="verix-workspace-panel" aria-live="polite">
       <div className="verix-panel-head">
         <div>
-          <h3 className="verix-panel-title">Analysis &amp; Provenance</h3>
+          <h3 className="verix-panel-title">Inspection Results</h3>
           <p className="verix-panel-desc">
-            AI forensics, SHA-256 fingerprint, and blockchain registry output.
+            Separate readouts for AI forensics, SHA-256 digest, and blockchain status.
           </p>
         </div>
-        <StatusBadge
-          variant={isBusy ? "pending" : result || verifyResult ? "success" : "neutral"}
-          size="sm"
-          dot
-        >
-          {isBusy ? "Processing" : result || verifyResult ? "Ready" : "Standby"}
-        </StatusBadge>
+        {(isBusy || result || verifyResult) && (
+          <StatusBadge
+            variant={isBusy ? "pending" : isGuestResult ? "info" : "neutral"}
+            size="sm"
+            dot={isBusy}
+          >
+            {isBusy ? "Processing" : isGuestResult ? "Temporary Result" : "Ready"}
+          </StatusBadge>
+        )}
       </div>
 
       {isBusy && (
         <Loader
           label={
-            loading
-              ? "Running AI forensic analysis and blockchain submission…"
+            savingReport
+              ? "Saving analysis to your account and anchoring on-chain…"
+              : loading
+              ? "Running AI forensic analysis…"
               : "Checking on-chain hash registry…"
           }
         />
@@ -105,8 +108,14 @@ const AnalysisResults = ({
       {!isBusy && !hasAnyOutput && (
         <EmptyState
           title="No media inspected yet"
-          description="Select or drop an image in the upload zone to stage a preview, run AI analysis, or verify an existing blockchain record."
+          description="Select an image to stage a preview, run AI detection, or verify an existing blockchain record."
         />
+      )}
+
+      {isGuestResult && !isBusy && (
+        <Alert variant="info" title="Temporary Guest Analysis">
+          This result is temporary in this session and is not saved to database history or anchored on blockchain. Sign in or register to save this report and download a detailed PDF.
+        </Alert>
       )}
 
       {preview && (
@@ -120,73 +129,52 @@ const AnalysisResults = ({
       )}
 
       {!preview && file && (
-        <div className="verix-kv-box">
-          <span className="verix-kv-box-label">Staged File</span>
+        <div className="verix-kv-row" style={{ borderBottom: "none", padding: 0 }}>
+          <span className="verix-kv-label">Staged File</span>
           <span className="verix-mono-value">
             {file.name} ({formatFileSize(file.size)})
           </span>
         </div>
       )}
 
-      {/* AI Analysis Block */}
+      {/* 1. AI Image Analysis */}
       {result && !loading && (
         <>
-          <div className="verix-result-block">
-            <div className="verix-result-block-head">
-              <h4 className="verix-result-block-title">AI Forensics</h4>
+          <div className="verix-result-section">
+            <div className="verix-result-section-head">
+              <h4 className="verix-result-section-title">AI Forensics</h4>
               <AiResultBadge result={result.ai?.result} />
             </div>
 
-            <div className="verix-confidence-row">
-              <div className="verix-confidence-ring" aria-label="AI-generated score">
-                <svg viewBox="0 0 84 84">
-                  <circle cx="42" cy="42" r={RING_RADIUS} />
-                  <circle
-                    cx="42"
-                    cy="42"
-                    r={RING_RADIUS}
-                    className="verix-ring-fill"
-                    style={{
-                      strokeDasharray: RING_CIRCUMFERENCE,
-                      strokeDashoffset: ringOffset,
-                    }}
-                  />
-                </svg>
-                <div className="verix-confidence-ring-label">
-                  {confidencePct !== null ? `${confidencePct}%` : "N/A"}
-                </div>
-              </div>
-
-              <div className="verix-confidence-detail">
-                <div className="verix-kv-box-head">
-                  <span className="verix-kv-box-label">AI-Generated Score</span>
-                  <span className="verix-mono-value">
-                    {confidencePct !== null ? `${confidencePct}%` : "Unavailable"}
-                  </span>
-                </div>
-                <div className="verix-confidence-bar" aria-hidden="true">
-                  {confidencePct !== null && (
-                    <div
-                      className="verix-confidence-bar-fill"
-                      style={{ width: `${confidencePct}%` }}
-                    />
-                  )}
-                </div>
-                <p className="verix-insight-copy">{aiInsight}</p>
-              </div>
+            <div className="verix-score-header">
+              <span className="verix-kv-label">AI-Generated Score</span>
+              <span className="verix-score-number">
+                {confidencePct !== null ? `${confidencePct}%` : "N/A"}
+              </span>
             </div>
+
+            <div className="verix-confidence-bar" aria-hidden="true">
+              {confidencePct !== null && (
+                <div
+                  className="verix-confidence-bar-fill"
+                  style={{ width: `${confidencePct}%` }}
+                />
+              )}
+            </div>
+
+            <p className="verix-insight-copy">{aiInsight}</p>
           </div>
 
-          {/* Cryptographic Fingerprint & Public ID */}
-          <div className="verix-result-block">
-            <div className="verix-result-block-head">
-              <h4 className="verix-result-block-title">Cryptographic Proof</h4>
+          {/* 2. SHA-256 Cryptographic Image Hash */}
+          <div className="verix-result-section">
+            <div className="verix-result-section-head">
+              <h4 className="verix-result-section-title">Cryptographic Proof</h4>
             </div>
 
-            <div className="verix-kv-stack">
-              <div className="verix-kv-box">
-                <div className="verix-kv-box-head">
-                  <span className="verix-kv-box-label">Original-File SHA-256 Hash</span>
+            <div className="verix-kv-list">
+              <div className="verix-kv-row">
+                <div className="verix-kv-row-head">
+                  <span className="verix-kv-label">Original-File SHA-256 Hash</span>
                   <CopyButton
                     value={result.hash}
                     label="Copy hash"
@@ -199,9 +187,9 @@ const AnalysisResults = ({
               </div>
 
               {result.verificationId && (
-                <div className="verix-kv-box">
-                  <div className="verix-kv-box-head">
-                    <span className="verix-kv-box-label">Verification ID</span>
+                <div className="verix-kv-row">
+                  <div className="verix-kv-row-head">
+                    <span className="verix-kv-label">Verification ID</span>
                     <div className="verix-inline-actions">
                       <CopyButton
                         value={result.verificationId}
@@ -224,17 +212,21 @@ const AnalysisResults = ({
             </div>
           </div>
 
-          {/* Blockchain Submission Provenance */}
-          {(result.blockchainStatus || result.txHash) && (
-            <div className="verix-result-block">
-              <div className="verix-result-block-head">
-                <h4 className="verix-result-block-title">Blockchain Provenance</h4>
-                <BlockchainStatusBadge status={result.blockchainStatus} />
+          {/* 3. Blockchain Verification Status */}
+          {(resolvedBlockchainStatus || result.txHash) && (
+            <div className="verix-result-section">
+              <div className="verix-result-section-head">
+                <h4 className="verix-result-section-title">Blockchain Provenance</h4>
+                <BlockchainStatusBadge status={resolvedBlockchainStatus} />
               </div>
 
-              <div className="verix-kv-box">
-                <div className="verix-kv-box-head">
-                  <span className="verix-kv-box-label">Transaction Hash</span>
+              <p className="verix-insight-copy" style={{ fontSize: "var(--text-xs)" }}>
+                {describeBlockchainStatus(resolvedBlockchainStatus)}
+              </p>
+
+              <div className="verix-kv-row" style={{ paddingTop: 0, borderBottom: "none" }}>
+                <div className="verix-kv-row-head">
+                  <span className="verix-kv-label">Transaction Hash</span>
                   <div className="verix-inline-actions">
                     <CopyButton
                       value={result.txHash}
@@ -270,7 +262,7 @@ const AnalysisResults = ({
         </>
       )}
 
-      {/* On-Chain Registry Verification Lookup (POST /api/verify) */}
+      {/* Standalone On-Chain Registry Lookup Output */}
       {verifyError && !verifying && (
         <Alert variant="danger" title="Blockchain Verification Error">
           {verifyError}
@@ -278,9 +270,9 @@ const AnalysisResults = ({
       )}
 
       {parsedVerify && !verifying && (
-        <div className="verix-result-block">
-          <div className="verix-result-block-head">
-            <h4 className="verix-result-block-title">On-Chain Hash Verification</h4>
+        <div className="verix-result-section">
+          <div className="verix-result-section-head">
+            <h4 className="verix-result-section-title">On-Chain Hash Verification</h4>
             <StatusBadge variant={parsedVerify.found ? "success" : "warning"} size="sm" dot>
               {parsedVerify.statusLabel}
             </StatusBadge>
@@ -295,9 +287,29 @@ const AnalysisResults = ({
       )}
 
       {result && !loading && (
-        <Button variant="success" block onClick={onDownloadPDF}>
-          Download PDF Certificate
-        </Button>
+        <div className="verix-result-section" style={{ paddingTop: "var(--space-4)" }}>
+          {isGuestResult && onSaveToHistory && (
+            <Button
+              variant="primary"
+              block
+              disabled={isBusy}
+              onClick={onSaveToHistory}
+            >
+              Save to History (Account Required)
+            </Button>
+          )}
+
+          <Button
+            variant={isGuestResult ? "secondary" : "secondary"}
+            block
+            disabled={isBusy}
+            onClick={onDownloadPDF}
+          >
+            {isGuestResult
+              ? "Download PDF Certificate (Sign in Required)"
+              : "Download PDF Certificate"}
+          </Button>
+        </div>
       )}
     </Card>
   );

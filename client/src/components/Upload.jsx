@@ -1,14 +1,15 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useDropzone } from "react-dropzone";
-import { uploadAPI, verifyAPI } from "../services/api";
+import { guestAnalyzeAPI, uploadAPI, verifyAPI } from "../services/api";
 import { useAuth } from "../context/AuthContext";
-import { Link, useNavigate } from "react-router-dom";
-import { Alert, Button, Card, StatusBadge } from "./ui";
+import { useNavigate } from "react-router-dom";
+import { Alert, Button, Card } from "./ui";
 import {
   DROPZONE_ACCEPT,
   MAX_FILE_SIZE_BYTES,
   MAX_FILE_SIZE_LABEL,
   SUPPORTED_IMAGE_FORMATS,
+  clearPendingGuestSession,
   executeAnalyzeUpload,
   executeVerifyLookup,
   formatFileSize,
@@ -16,7 +17,7 @@ import {
 } from "../utils/workspace";
 
 const UploadCloudIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
     <polyline points="17 8 12 3 7 8" />
     <line x1="12" y1="3" x2="12" y2="15" />
@@ -57,6 +58,7 @@ const Upload = ({
   const handleClearFile = useCallback(() => {
     if (isBusy) return;
     revokeActivePreview();
+    clearPendingGuestSession();
     setFile(null);
     setPreview(null);
     setResult?.(null);
@@ -78,6 +80,7 @@ const Upload = ({
       }
 
       revokeActivePreview();
+      clearPendingGuestSession();
       const previewUrl = URL.createObjectURL(selected);
       objectUrlRef.current = previewUrl;
 
@@ -125,6 +128,7 @@ const Upload = ({
       file,
       token,
       uploadFn: uploadAPI,
+      guestAnalyzeFn: guestAnalyzeAPI,
       setLoading,
       setResult,
       setUploadError,
@@ -159,12 +163,11 @@ const Upload = ({
         <div>
           <h3 className="verix-panel-title">Upload Media</h3>
           <p className="verix-panel-desc">
-            Select an image for AI analysis &amp; hashing, or verify an existing on-chain record.
+            {isLoggedIn
+              ? "Analyze an image with AI, anchor its SHA-256 hash on-chain, and save to history."
+              : "Analyze an image instantly as a guest, or verify an existing on-chain record."}
           </p>
         </div>
-        <StatusBadge variant="info" size="sm">
-          Max {MAX_FILE_SIZE_LABEL}
-        </StatusBadge>
       </div>
 
       <div
@@ -189,16 +192,16 @@ const Upload = ({
           <p className="verix-dropzone-title">
             {isDragActive
               ? "Drop image to stage for inspection"
-              : "Drag and drop an image here, or browse"}
+              : "Drop an image here, or choose a file"}
           </p>
           <p className="verix-dropzone-hint">
-            Original file bytes are hashed with SHA-256 without modification.
+            {SUPPORTED_IMAGE_FORMATS.join(", ")} · Max {MAX_FILE_SIZE_LABEL} · Original bytes hashed via SHA-256
           </p>
         </div>
 
         <Button
           type="button"
-          variant="outline"
+          variant="secondary"
           size="sm"
           disabled={isBusy}
           onClick={(e) => {
@@ -208,14 +211,6 @@ const Upload = ({
         >
           Choose Image
         </Button>
-
-        <div className="verix-format-pills" aria-label="Supported image formats">
-          {SUPPORTED_IMAGE_FORMATS.map((fmt) => (
-            <span key={fmt} className="verix-format-pill">
-              {fmt}
-            </span>
-          ))}
-        </div>
       </div>
 
       {file && (
@@ -240,12 +235,7 @@ const Upload = ({
           </div>
 
           <div className="verix-file-actions">
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={isBusy}
-              onClick={open}
-            >
+            <Button variant="ghost" size="sm" disabled={isBusy} onClick={open}>
               Change
             </Button>
             <Button
@@ -268,30 +258,15 @@ const Upload = ({
       )}
 
       <div className="verix-upload-actions">
-        {isLoggedIn ? (
-          <Button
-            variant="primary"
-            block
-            disabled={isBusy}
-            onClick={handleUpload}
-          >
-            {loading ? "Analyzing Media…" : "Analyze Media"}
-          </Button>
-        ) : (
-          <Alert variant="info">
-            <Link
-              to="/login"
-              style={{
-                color: "var(--accent-primary-text)",
-                textDecoration: "underline",
-                fontWeight: 600,
-              }}
-            >
-              Log in
-            </Link>{" "}
-            to run AI analysis and anchor new provenance records.
-          </Alert>
-        )}
+        <Button
+          variant="primary"
+          size="lg"
+          block
+          disabled={isBusy}
+          onClick={handleUpload}
+        >
+          {loading ? "Analyzing Media…" : "Analyze Media"}
+        </Button>
 
         <Button
           variant="secondary"
@@ -301,6 +276,12 @@ const Upload = ({
         >
           {verifying ? "Verifying On-Chain…" : "Verify Authenticity"}
         </Button>
+
+        {!isLoggedIn && (
+          <p style={{ margin: "4px 0 0", fontSize: "var(--text-xs)", color: "var(--text-muted)", textAlign: "center" }}>
+            No account needed for basic AI inspection. Sign in anytime to save reports and download PDFs.
+          </p>
+        )}
       </div>
     </Card>
   );

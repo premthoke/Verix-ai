@@ -1,7 +1,7 @@
 /* ==========================================================================
-   Verix AI V2 — Cyber Intelligence Design Tokens
-   Themes: Dark (default, Deep Navy #090F1C) + Light (Cool White #F4F7FC)
-   Accents: Electric Blue (#3B82F6) + Violet (#8B5CF6)
+   Verix AI V2 — Minimalist AI SaaS Design Tokens
+   Themes: Light (#FAFAFA Editorial Neutral) + Dark (#0B0D11 Refined Obsidian)
+   Accent: Single restrained blue (#2563EB light / #3B82F6 dark)
    ========================================================================== */
 
 :root {
@@ -11,16 +11,16 @@
 
   --text-xs: 0.75rem;      /* 12px */
   --text-sm: 0.875rem;     /* 14px */
-  --text-base: 1rem;       /* 16px */
-  --text-lg: 1.125rem;     /* 18px */
+  --text-base: 0.9375rem;  /* 15px */
+  --text-lg: 1.0625rem;    /* 17px */
   --text-xl: 1.25rem;      /* 20px */
   --text-2xl: 1.5rem;      /* 24px */
-  --text-3xl: 1.875rem;    /* 30px */
+  --text-3xl: 2rem;        /* 32px */
 
   --leading-tight: 1.25;
-  --leading-snug: 1.375;
-  --leading-normal: 1.5;
-  --leading-relaxed: 1.625;
+  --leading-snug: 1.4;
+  --leading-normal: 1.55;
+  --leading-relaxed: 1.65;
 
   --font-regular: 400;
   --font-medium: 500;
@@ -28,7 +28,7 @@
   --font-bold: 700;
 
   --tracking-tight: -0.02em;
-  --tracking-normal: 0em;
+  --tracking-normal: -0.005em;
   --tracking-wide: 0.04em;
 
   /* ── Spacing Scale ─────────────────────────────────────────────────────── */
@@ -40,201 +40,170 @@
   --space-6: 1.5rem;       /* 24px */
   --space-8: 2rem;         /* 32px */
   --space-10: 2.5rem;      /* 40px */
-  --space-12: 3rem;        /* 48px */
+  --space-12: 3.5rem;      /* 56px */
+  --space-16: 4.5rem;      /* 72px */
 
   /* ── Border Radius ─────────────────────────────────────────────────────── */
   --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
   --radius-full: 9999px;
 
   /* ── Motion ────────────────────────────────────────────────────────────── */
-  --duration-fast: 150ms;
-  --duration-normal: 220ms;
-  --duration-slow: 350ms;
+  --duration-fast: 140ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* ── Layout ────────────────────────────────────────────────────────────── */
-  --container-max: 1200px;
-  --container-wide: 1280px;
-  --container-narrow: 760px;
-  --header-height: 64px;
+  --container-max: 1120px;
+  --container-wide: 1180px;
+  --container-narrow: 680px;
+  --header-height: 56px;
 }
 
 /* ==========================================================================
-   Dark Theme (Default — Deep Navy Cyber Intelligence)
+   Dark Theme (Obsidian Neutral)
    ========================================================================== */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* Backgrounds & Canvas */
-  --bg-canvas: #090F1C;
-  --bg-canvas-elevated: #0D1526;
-  --bg-subtle: #111C33;
-  --bg-ambient:
-    radial-gradient(900px 420px at 15% -10%, rgba(59, 130, 246, 0.12), transparent 65%),
-    radial-gradient(760px 380px at 85% -10%, rgba(139, 92, 246, 0.10), transparent 65%),
-    #090F1C;
+  --bg-canvas: #0B0D11;
+  --bg-canvas-elevated: #12151B;
+  --bg-subtle: #181C24;
 
-  /* Surfaces */
-  --surface-primary: #0F172A;
-  --surface-secondary: #152036;
-  --surface-elevated: #1A2742;
-  --surface-glass: rgba(15, 23, 42, 0.82);
-  --surface-hover: rgba(59, 130, 246, 0.08);
-  --surface-input: rgba(9, 15, 28, 0.72);
-  --surface-input-hover: rgba(15, 23, 42, 0.9);
+  --surface-primary: #12151B;
+  --surface-secondary: #161A22;
+  --surface-elevated: #181C24;
+  --surface-glass: rgba(11, 13, 17, 0.84);
+  --surface-hover: rgba(255, 255, 255, 0.04);
+  --surface-input: #0E1116;
+  --surface-input-hover: #141820;
 
-  /* Text Hierarchy */
-  --text-primary: #F1F5F9;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
-  --text-inverse: #090F1C;
+  --text-primary: #F3F4F6;
+  --text-secondary: #9CA3AF;
+  --text-muted: #6B7280;
+  --text-inverse: #0B0D11;
   --text-on-accent: #FFFFFF;
 
-  /* Brand & Accents */
+  /* Restrained Single Blue Accent */
   --accent-primary: #3B82F6;
   --accent-primary-hover: #2563EB;
   --accent-primary-text: #60A5FA;
-  --accent-primary-soft: rgba(59, 130, 246, 0.14);
-  --accent-primary-border: rgba(59, 130, 246, 0.35);
-
-  --accent-secondary: #8B5CF6;
-  --accent-secondary-hover: #7C3AED;
-  --accent-secondary-text: #A78BFA;
-  --accent-secondary-soft: rgba(139, 92, 246, 0.14);
-  --accent-secondary-border: rgba(139, 92, 246, 0.35);
+  --accent-primary-soft: rgba(59, 130, 246, 0.10);
+  --accent-primary-border: rgba(59, 130, 246, 0.28);
 
   /* Semantic Status */
   --status-success: #10B981;
   --status-success-text: #34D399;
-  --status-success-bg: rgba(16, 185, 129, 0.14);
-  --status-success-border: rgba(16, 185, 129, 0.35);
+  --status-success-bg: rgba(16, 185, 129, 0.10);
+  --status-success-border: rgba(16, 185, 129, 0.24);
 
   --status-warning: #F59E0B;
   --status-warning-text: #FBBF24;
-  --status-warning-bg: rgba(245, 158, 11, 0.14);
-  --status-warning-border: rgba(245, 158, 11, 0.35);
+  --status-warning-bg: rgba(245, 158, 11, 0.10);
+  --status-warning-border: rgba(245, 158, 11, 0.24);
 
   --status-danger: #EF4444;
   --status-danger-text: #F87171;
-  --status-danger-bg: rgba(239, 68, 68, 0.14);
-  --status-danger-border: rgba(239, 68, 68, 0.35);
+  --status-danger-bg: rgba(239, 68, 68, 0.10);
+  --status-danger-border: rgba(239, 68, 68, 0.24);
 
   --status-info: #3B82F6;
   --status-info-text: #60A5FA;
-  --status-info-bg: rgba(59, 130, 246, 0.14);
-  --status-info-border: rgba(59, 130, 246, 0.35);
+  --status-info-bg: rgba(59, 130, 246, 0.10);
+  --status-info-border: rgba(59, 130, 246, 0.24);
 
-  --status-pending: #8B5CF6;
-  --status-pending-text: #C4B5FD;
-  --status-pending-bg: rgba(139, 92, 246, 0.14);
-  --status-pending-border: rgba(139, 92, 246, 0.35);
+  --status-pending: #F59E0B;
+  --status-pending-text: #FCD34D;
+  --status-pending-bg: rgba(245, 158, 11, 0.10);
+  --status-pending-border: rgba(245, 158, 11, 0.24);
 
-  /* Borders & Dividers */
-  --border-subtle: rgba(148, 163, 184, 0.14);
-  --border-default: rgba(148, 163, 184, 0.22);
-  --border-strong: rgba(148, 163, 184, 0.36);
+  /* Hairline Borders */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-default: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.20);
   --border-focus: #3B82F6;
 
-  /* Shadows & Focus */
-  --shadow-xs: 0 1px 2px rgba(2, 6, 23, 0.35);
-  --shadow-sm: 0 2px 8px rgba(2, 6, 23, 0.42);
-  --shadow-md: 0 8px 24px rgba(2, 6, 23, 0.50);
-  --shadow-lg: 0 18px 42px rgba(2, 6, 23, 0.60);
-  --shadow-accent: 0 4px 14px rgba(59, 130, 246, 0.26);
-  --focus-ring: 0 0 0 3px rgba(59, 130, 246, 0.40);
+  /* Subtle Depth */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.30);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
+  --focus-ring: 0 0 0 2px rgba(59, 130, 246, 0.35);
 
-  /* Component-specific helpers */
-  --gauge-track: #1E293B;
+  --gauge-track: #1F242E;
 }
 
 /* ==========================================================================
-   Light Theme (Cool White Cyber Intelligence)
+   Light Theme (Editorial Paper Neutral)
    ========================================================================== */
 [data-theme="light"] {
   color-scheme: light;
 
-  /* Backgrounds & Canvas */
-  --bg-canvas: #F4F7FC;
+  --bg-canvas: #FAFAFA;
   --bg-canvas-elevated: #FFFFFF;
-  --bg-subtle: #E9EFF8;
-  --bg-ambient:
-    radial-gradient(900px 420px at 15% -10%, rgba(59, 130, 246, 0.08), transparent 65%),
-    radial-gradient(760px 380px at 85% -10%, rgba(139, 92, 246, 0.07), transparent 65%),
-    #F4F7FC;
+  --bg-subtle: #F4F4F5;
 
-  /* Surfaces */
   --surface-primary: #FFFFFF;
-  --surface-secondary: #F8FAFD;
+  --surface-secondary: #F8F8FA;
   --surface-elevated: #FFFFFF;
-  --surface-glass: rgba(255, 255, 255, 0.90);
-  --surface-hover: rgba(59, 130, 246, 0.06);
+  --surface-glass: rgba(250, 250, 250, 0.86);
+  --surface-hover: rgba(17, 24, 39, 0.035);
   --surface-input: #FFFFFF;
-  --surface-input-hover: #F8FAFD;
+  --surface-input-hover: #FAFAFA;
 
-  /* Text Hierarchy */
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
-  --text-muted: #64748B;
+  --text-primary: #111827;
+  --text-secondary: #4B5563;
+  --text-muted: #71717A;
   --text-inverse: #FFFFFF;
   --text-on-accent: #FFFFFF;
 
-  /* Brand & Accents */
-  --accent-primary: #3B82F6;
-  --accent-primary-hover: #2563EB;
-  --accent-primary-text: #2563EB;
-  --accent-primary-soft: rgba(59, 130, 246, 0.10);
-  --accent-primary-border: rgba(59, 130, 246, 0.30);
-
-  --accent-secondary: #8B5CF6;
-  --accent-secondary-hover: #7C3AED;
-  --accent-secondary-text: #7C3AED;
-  --accent-secondary-soft: rgba(139, 92, 246, 0.10);
-  --accent-secondary-border: rgba(139, 92, 246, 0.30);
+  /* Restrained Single Blue Accent */
+  --accent-primary: #2563EB;
+  --accent-primary-hover: #1D4ED8;
+  --accent-primary-text: #1D4ED8;
+  --accent-primary-soft: rgba(37, 99, 235, 0.07);
+  --accent-primary-border: rgba(37, 99, 235, 0.22);
 
   /* Semantic Status */
   --status-success: #059669;
   --status-success-text: #047857;
-  --status-success-bg: rgba(16, 185, 129, 0.12);
-  --status-success-border: rgba(5, 150, 105, 0.28);
+  --status-success-bg: rgba(16, 185, 129, 0.08);
+  --status-success-border: rgba(5, 150, 105, 0.22);
 
   --status-warning: #D97706;
   --status-warning-text: #B45309;
-  --status-warning-bg: rgba(245, 158, 11, 0.12);
-  --status-warning-border: rgba(217, 119, 6, 0.28);
+  --status-warning-bg: rgba(245, 158, 11, 0.08);
+  --status-warning-border: rgba(217, 119, 6, 0.24);
 
   --status-danger: #DC2626;
   --status-danger-text: #B91C1C;
-  --status-danger-bg: rgba(239, 68, 68, 0.10);
-  --status-danger-border: rgba(220, 38, 38, 0.28);
+  --status-danger-bg: rgba(239, 68, 68, 0.08);
+  --status-danger-border: rgba(220, 38, 38, 0.22);
 
   --status-info: #2563EB;
   --status-info-text: #1D4ED8;
-  --status-info-bg: rgba(59, 130, 246, 0.10);
-  --status-info-border: rgba(37, 99, 235, 0.28);
+  --status-info-bg: rgba(37, 99, 235, 0.08);
+  --status-info-border: rgba(37, 99, 235, 0.22);
 
-  --status-pending: #7C3AED;
-  --status-pending-text: #6D28D9;
-  --status-pending-bg: rgba(139, 92, 246, 0.10);
-  --status-pending-border: rgba(124, 58, 237, 0.28);
+  --status-pending: #D97706;
+  --status-pending-text: #B45309;
+  --status-pending-bg: rgba(245, 158, 11, 0.08);
+  --status-pending-border: rgba(217, 119, 6, 0.24);
 
-  /* Borders & Dividers */
-  --border-subtle: rgba(15, 23, 42, 0.08);
-  --border-default: rgba(15, 23, 42, 0.14);
-  --border-strong: rgba(15, 23, 42, 0.24);
-  --border-focus: #3B82F6;
+  /* Hairline Borders */
+  --border-subtle: rgba(17, 24, 39, 0.08);
+  --border-default: rgba(17, 24, 39, 0.12);
+  --border-strong: rgba(17, 24, 39, 0.22);
+  --border-focus: #2563EB;
 
-  /* Shadows & Focus */
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.12);
-  --shadow-accent: 0 4px 14px rgba(59, 130, 246, 0.22);
-  --focus-ring: 0 0 0 3px rgba(59, 130, 246, 0.30);
+  /* Subtle Depth */
+  --shadow-xs: 0 1px 2px rgba(17, 24, 39, 0.04);
+  --shadow-sm: 0 1px 3px rgba(17, 24, 39, 0.05);
+  --shadow-md: 0 6px 20px rgba(17, 24, 39, 0.07);
+  --focus-ring: 0 0 0 2px rgba(37, 99, 235, 0.25);
 
-  /* Component-specific helpers */
-  --gauge-track: #E2E8F0;
+  --gauge-track: #E5E7EB;
 }

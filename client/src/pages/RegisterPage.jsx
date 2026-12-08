@@ -6,20 +6,19 @@ import AppShell from "../components/AppShell";
 import { Alert, Button, Card, Divider, Input, SectionHeader } from "../components/ui";
 
 const RegisterPage = () => {
-  const { login }  = useAuth();
-  const navigate   = useNavigate();
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
-  const [name,     setName]     = useState("");
-  const [email,    setEmail]    = useState("");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error,    setError]    = useState(null);
-  const [loading,  setLoading]  = useState(false);
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
 
-    // ── Client-side validation (mirrors backend constraints) ──────────────
     if (!name.trim() || !email.trim() || !password) {
       setError("Name, email, and password are all required.");
       return;
@@ -36,7 +35,6 @@ const RegisterPage = () => {
     setLoading(true);
     try {
       const res = await registerAPI(name.trim(), email.trim(), password);
-      // res.data = { token, user: { id, name, email, createdAt } }
       login(res.data.token, res.data.user);
       navigate("/", { replace: true });
     } catch (err) {
@@ -49,11 +47,11 @@ const RegisterPage = () => {
 
   return (
     <AppShell layout="centered">
-      <Card variant="elevated" padding="lg" style={{ maxWidth: "420px", width: "100%" }}>
+      <Card padding="lg" style={{ maxWidth: "400px", width: "100%" }}>
         <SectionHeader
-          eyebrow="Onboarding"
+          eyebrow="Account"
           title="Create account"
-          subtitle="Register to upload media and view your verification history."
+          subtitle="Register to analyze media and view your verification history."
           size="md"
         />
 

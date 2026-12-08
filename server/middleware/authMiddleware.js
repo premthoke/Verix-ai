@@ -35,7 +35,7 @@ const authMiddleware = (req, res, next) => {
       return res.status(500).json({ error: "Server configuration error" });
     }
 
-    const decoded = jwt.verify(token, secret);
+    const decoded = jwt.verify(token, secret, { algorithms: ["HS256"] });
     req.user = { id: decoded.userId };
 
     next();

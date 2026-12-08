@@ -1,52 +1,51 @@
 import React from "react";
-import { Card, SectionHeader } from "../ui";
+import { SectionHeader } from "../ui";
 
 const STEPS = [
   {
     step: "01",
-    title: "Upload Media",
-    description: "Select or drop an image file (up to 20 MB) in the verification workspace.",
+    title: "Upload",
+    description: "Drop an image up to 20 MB into the verification workspace.",
   },
   {
     step: "02",
-    title: "Analyze with AI",
-    description: "Authenticated uploads are evaluated by the AI detection service for manipulation signals.",
+    title: "Inspect",
+    description: "Sightengine AI evaluates manipulation signals and scores likelihood.",
   },
   {
     step: "03",
-    title: "Hash Original File",
-    description: "A SHA-256 cryptographic fingerprint is generated from the original uploaded file.",
+    title: "Fingerprint",
+    description: "SHA-256 computes a deterministic digest of the original bytes.",
   },
   {
     step: "04",
-    title: "Anchor on Blockchain",
-    description: "The file hash and verification outcome are submitted to the smart contract registry.",
+    title: "Anchor",
+    description: "The hash and verdict are submitted to the Sepolia smart contract.",
   },
   {
     step: "05",
-    title: "Verify Publicly",
-    description: "Confirm records anytime by re-verifying a file or visiting /verify/:verificationId.",
+    title: "Verify",
+    description: "Share the public /verify/:id URL, QR certificate, or re-check files anytime.",
   },
 ];
 
 const HowItWorksSection = () => {
   return (
-    <section id="how-it-works" className="verix-section" aria-labelledby="verix-how-title">
+    <section id="how-it-works" className="verix-section verix-section-lined" aria-labelledby="verix-how-title">
       <SectionHeader
-        eyebrow="Workflow"
-        title="How Verix AI Works"
-        subtitle="End-to-end flow from media upload to public cryptographic verification."
+        eyebrow="Pipeline"
+        title="How Verix AI works"
         headingId="verix-how-title"
-        size="lg"
+        size="md"
       />
 
-      <div className="verix-grid-5">
+      <div className="verix-pipeline-list">
         {STEPS.map((item) => (
-          <Card key={item.step} variant="subtle" padding="md" className="verix-feature-card">
-            <span className="verix-step-num">STEP {item.step}</span>
+          <div key={item.step} className="verix-editorial-item">
+            <span className="verix-step-num">{item.step}</span>
             <h3 className="verix-card-title">{item.title}</h3>
             <p className="verix-card-copy">{item.description}</p>
-          </Card>
+          </div>
         ))}
       </div>
     </section>

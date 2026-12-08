@@ -17,7 +17,8 @@ function createMemoryStorage(initial = {}) {
   };
 }
 
-test("normalizeTheme accepts dark and light and defaults invalid values to dark", () => {
+test("normalizeTheme accepts dark and light and defaults invalid values to light", () => {
+  assert.equal(DEFAULT_THEME, "light");
   assert.equal(normalizeTheme("dark"), "dark");
   assert.equal(normalizeTheme("light"), "light");
   assert.equal(normalizeTheme(null), DEFAULT_THEME);
@@ -25,15 +26,15 @@ test("normalizeTheme accepts dark and light and defaults invalid values to dark"
   assert.equal(normalizeTheme("neon"), DEFAULT_THEME);
 });
 
-test("readStoredTheme defaults to dark for first-time visitors and handles storage errors", () => {
-  assert.equal(readStoredTheme(createMemoryStorage()), "dark");
+test("readStoredTheme defaults to light for first-time visitors and handles storage errors", () => {
+  assert.equal(readStoredTheme(createMemoryStorage()), "light");
   assert.equal(
-    readStoredTheme(createMemoryStorage({ [THEME_STORAGE_KEY]: "light" })),
-    "light"
+    readStoredTheme(createMemoryStorage({ [THEME_STORAGE_KEY]: "dark" })),
+    "dark"
   );
   assert.equal(
     readStoredTheme(createMemoryStorage({ [THEME_STORAGE_KEY]: "invalid" })),
-    "dark"
+    "light"
   );
 
   const throwingStorage = {
@@ -41,23 +42,23 @@ test("readStoredTheme defaults to dark for first-time visitors and handles stora
       throw new Error("Blocked");
     },
   };
-  assert.equal(readStoredTheme(throwingStorage), "dark");
+  assert.equal(readStoredTheme(throwingStorage), "light");
 });
 
 test("persistTheme stores normalized theme and ignores storage errors", () => {
   const storage = createMemoryStorage();
-  assert.equal(persistTheme("light", storage), "light");
-  assert.equal(storage.getItem(THEME_STORAGE_KEY), "light");
-
-  assert.equal(persistTheme("bogus", storage), "dark");
+  assert.equal(persistTheme("dark", storage), "dark");
   assert.equal(storage.getItem(THEME_STORAGE_KEY), "dark");
+
+  assert.equal(persistTheme("bogus", storage), "light");
+  assert.equal(storage.getItem(THEME_STORAGE_KEY), "light");
 
   const throwingStorage = {
     setItem() {
       throw new Error("QuotaExceeded");
     },
   };
-  assert.equal(persistTheme("light", throwingStorage), "light");
+  assert.equal(persistTheme("dark", throwingStorage), "dark");
 });
 
 test("applyThemeToDocument sets dataset.theme and colorScheme", () => {

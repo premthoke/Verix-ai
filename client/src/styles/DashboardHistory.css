@@ -1,40 +1,37 @@
 /* ==========================================================================
-   Verix AI V2 — Authenticated Dashboard & Verification History Styles
+   Verix AI V2 — Dashboard, History & Public Verify Styles
+   Restrained metrics strip, airy tables, and responsive cards.
    ========================================================================== */
 
 .verix-dashboard {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-6);
 }
 
-.verix-dash-banner {
+.verix-dash-header {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-4);
   flex-wrap: wrap;
-  padding: var(--space-6);
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--border-default);
-  background:
-    radial-gradient(560px 220px at 0% 0%, var(--accent-primary-soft), transparent 70%),
-    var(--surface-primary);
-  box-shadow: var(--shadow-sm);
 }
 
 .verix-dash-actions {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 
-/* ── Metric Cards Grid ───────────────────────────────────────────────────── */
+/* ── Unified Hairline Metric Strip ───────────────────────────────────────── */
 .verix-metrics-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-primary);
+  overflow: hidden;
 }
 
 .verix-metric-card {
@@ -42,10 +39,16 @@
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-5);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border-default);
-  background: var(--surface-primary);
-  box-shadow: var(--shadow-xs);
+  border-right: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.verix-metric-card:nth-child(3n) {
+  border-right: none;
+}
+
+.verix-metric-card:nth-last-child(-n + 3) {
+  border-bottom: none;
 }
 
 .verix-metric-top {
@@ -57,16 +60,14 @@
 
 .verix-metric-label {
   font-size: var(--text-xs);
-  font-weight: var(--font-semibold);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-weight: var(--font-medium);
   color: var(--text-muted);
 }
 
 .verix-metric-value {
-  font-size: var(--text-3xl);
-  font-weight: var(--font-bold);
-  line-height: 1.1;
+  font-size: var(--text-2xl);
+  font-weight: var(--font-semibold);
+  line-height: 1.15;
   letter-spacing: -0.02em;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
@@ -81,7 +82,7 @@
 .verix-dash-split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-  gap: var(--space-4);
+  gap: var(--space-6);
   align-items: start;
 }
 
@@ -103,18 +104,17 @@
   justify-content: space-between;
   gap: var(--space-2);
   font-size: var(--text-xs);
-  font-weight: var(--font-semibold);
+  font-weight: var(--font-medium);
   color: var(--text-secondary);
 }
 
 .verix-seg-bar {
   display: flex;
   width: 100%;
-  height: 10px;
+  height: 6px;
   border-radius: var(--radius-full);
   overflow: hidden;
-  background: var(--surface-secondary);
-  border: 1px solid var(--border-subtle);
+  background: var(--gauge-track);
 }
 
 .verix-seg-slice {
@@ -146,16 +146,15 @@
 }
 
 .verix-legend-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: var(--radius-full);
 }
 
-/* ── Recent Activity List ────────────────────────────────────────────────── */
+/* ── Clean Hairline Recent Activity List ─────────────────────────────────── */
 .verix-recent-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
 }
 
 .verix-recent-item {
@@ -164,10 +163,17 @@
   justify-content: space-between;
   gap: var(--space-3);
   flex-wrap: wrap;
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-subtle);
-  background: var(--surface-secondary);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.verix-recent-item:first-child {
+  padding-top: 0;
+}
+
+.verix-recent-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
 }
 
 .verix-recent-meta {
@@ -184,7 +190,7 @@
 }
 
 .verix-recent-time {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--text-muted);
 }
 
@@ -200,11 +206,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: var(--space-4);
-  margin-bottom: var(--space-5);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border-default);
-  background: var(--surface-primary);
+  margin-bottom: var(--space-6);
 }
 
 .verix-filter-groups {
@@ -218,22 +220,22 @@
 .verix-filter-row {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 6px;
   flex-wrap: wrap;
 }
 
 .verix-filter-label {
   font-size: var(--text-xs);
-  font-weight: var(--font-semibold);
+  font-weight: var(--font-medium);
   color: var(--text-muted);
   margin-right: var(--space-1);
 }
 
 .verix-filter-chip {
-  padding: 5px 11px;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--border-default);
-  background: var(--surface-secondary);
+  padding: 5px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: transparent;
   color: var(--text-secondary);
   font-family: var(--font-sans);
   font-size: var(--text-xs);
@@ -248,14 +250,13 @@
 .verix-filter-chip:hover {
   background: var(--surface-hover);
   color: var(--text-primary);
-  border-color: var(--accent-primary-border);
+  border-color: var(--border-default);
 }
 
 .verix-filter-chip.active {
   background: var(--accent-primary-soft);
   border-color: var(--accent-primary-border);
   color: var(--accent-primary-text);
-  font-weight: var(--font-semibold);
 }
 
 .verix-history-meta-bar {
@@ -273,9 +274,8 @@
   width: 100%;
   overflow-x: auto;
   border-radius: var(--radius-lg);
-  border: 1px solid var(--border-default);
+  border: 1px solid var(--border-subtle);
   background: var(--surface-primary);
-  box-shadow: var(--shadow-xs);
 }
 
 .verix-table {
@@ -286,19 +286,17 @@
 }
 
 .verix-table th {
-  padding: var(--space-3) var(--space-4);
+  padding: 12px var(--space-4);
   font-size: var(--text-xs);
-  font-weight: var(--font-semibold);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-weight: var(--font-medium);
   color: var(--text-muted);
   background: var(--surface-secondary);
-  border-bottom: 1px solid var(--border-default);
+  border-bottom: 1px solid var(--border-subtle);
   white-space: nowrap;
 }
 
 .verix-table td {
-  padding: var(--space-3) var(--space-4);
+  padding: 13px var(--space-4);
   border-bottom: 1px solid var(--border-subtle);
   color: var(--text-primary);
   vertical-align: middle;
@@ -337,11 +335,16 @@
 
 .verix-history-kv {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
+  grid-template-columns: 128px minmax(0, 1fr);
   gap: var(--space-2);
-  padding: 6px 0;
+  padding: 7px 0;
   font-size: var(--text-xs);
   align-items: start;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.verix-history-kv:last-of-type {
+  border-bottom: none;
 }
 
 .verix-history-k {
@@ -364,18 +367,87 @@
   border-top: 1px solid var(--border-subtle);
 }
 
+/* ── Public Verification Detail Rows ─────────────────────────────────────── */
+.verix-verify-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-secondary);
+  margin-bottom: var(--space-4);
+}
+
+.verix-verify-col-label {
+  font-size: 11px;
+  font-weight: var(--font-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.verix-detail-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.verix-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  gap: var(--space-4);
+}
+
+.verix-detail-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.verix-detail-label {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  flex-shrink: 0;
+}
+
+.verix-detail-value {
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  text-align: right;
+  word-break: break-all;
+}
+
 /* ── Responsive Breakpoints ──────────────────────────────────────────────── */
 @media (max-width: 960px) {
+  .verix-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .verix-metric-card:nth-child(3n) {
+    border-right: 1px solid var(--border-subtle);
+  }
+
+  .verix-metric-card:nth-child(2n) {
+    border-right: none;
+  }
+
+  .verix-metric-card:nth-last-child(-n + 3) {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .verix-metric-card:nth-last-child(-n + 2) {
+    border-bottom: none;
+  }
+
   .verix-dash-split {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 860px) {
-  .verix-metrics-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .verix-table-wrap {
     display: none;
   }
@@ -385,13 +457,31 @@
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 560px) {
   .verix-metrics-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .verix-dash-banner {
-    padding: var(--space-5);
+  .verix-metric-card {
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .verix-metric-card:last-child {
+    border-bottom: none;
+  }
+
+  .verix-verify-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .verix-detail-row {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .verix-detail-value {
+    text-align: left;
   }
 
   .verix-history-kv {

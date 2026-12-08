@@ -5,6 +5,7 @@
 
 export const MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024; // 20 MB
 export const MAX_FILE_SIZE_LABEL = "20 MB";
+export const PENDING_GUEST_SESSION_KEY = "verix_pending_guest_session";
 
 export const SUPPORTED_IMAGE_FORMATS = [
   "JPEG",
@@ -38,9 +39,6 @@ export const DROPZONE_ACCEPT = {
 
 const DEFAULT_EXPLORER_TX_BASE = "https://sepolia.etherscan.io/tx/";
 
-/**
- * Format a byte count into a human-readable file size string.
- */
 export function formatFileSize(bytes) {
   if (!Number.isFinite(bytes) || bytes < 0) return "Unknown size";
   if (bytes < 1024) return `${bytes} B`;
@@ -48,9 +46,6 @@ export function formatFileSize(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-/**
- * Validate a selected file client-side against the 20 MB limit and supported image MIME types.
- */
 export function validateSelectedFile(file) {
   if (!file) {
     return { valid: false, error: "Please select an image file first." };
@@ -73,9 +68,6 @@ export function validateSelectedFile(file) {
   return { valid: true, error: null };
 }
 
-/**
- * Build an explorer transaction URL only when a real 0x transaction hash is available.
- */
 export function getTxExplorerUrl(txHash, explorerBase = DEFAULT_EXPLORER_TX_BASE) {
   if (typeof txHash !== "string") return null;
   const trimmed = txHash.trim();
@@ -90,11 +82,6 @@ export const DEFAULT_PERSISTENCE_WARNING =
 const UNSAFE_PERSISTENCE_TEXT_PATTERN =
   /\b(select|insert|update|delete|where|from|join|relation|syntax error|constraint|pg_|postgres(?:ql)?|econnrefused|etimedout|enotfound|password|secret|token|jwt|private_key|database_url|rpc_url)\b|postgresql:\/\/|postgres:\/\/|https?:\/\/|at\s+\S+\s+\(|:\d+:\d+|\r|\n/i;
 
-/**
- * Return a safe user-facing persistence warning ONLY when `result.dbSynced === false`.
- * Returns null when `dbSynced` is true or omitted, and suppresses SQL/stack/credential
- * leaks behind a safe fallback message.
- */
 export function getSafePersistenceWarning(result) {
   if (!result || result.dbSynced !== false) {
     return null;
@@ -112,10 +99,6 @@ export function getSafePersistenceWarning(result) {
   return raw;
 }
 
-/**
- * Normalize POST /api/verify responses (supports both current controller
- * `{ verified, result, message }` and legacy `{ status, result }`).
- */
 export function interpretVerifyResponse(verifyResult) {
   if (!verifyResult || typeof verifyResult !== "object") return null;
 
@@ -141,16 +124,19 @@ export function interpretVerifyResponse(verifyResult) {
   return null;
 }
 
-/**
- * Build deterministic report lines for the client-side PDF certificate.
- */
 export function buildPdfReportMetadata(result, verifyResult, confidencePct) {
-  const blockchainStatus =
+  let blockchainStatus = "Not Found";
+  if (
     verifyResult?.status === "Verified" ||
     verifyResult?.verified === true ||
     result?.blockchainStatus === "confirmed"
-      ? "Verified"
-      : "Not Found";
+  ) {
+    blockchainStatus = "Verified";
+  } else if (result?.blockchainStatus === "pending") {
+    blockchainStatus = "Pending";
+  } else if (result?.blockchainStatus === "not_recorded") {
+    blockchainStatus = "Not recorded";
+  }
 
   return {
     resultText: `Result: ${result?.ai?.result || "Unknown"}`,
@@ -161,13 +147,134 @@ export function buildPdfReportMetadata(result, verifyResult, confidencePct) {
 }
 
 /**
- * Execute an authenticated media analysis upload while clearing any stale
- * analysis result, verification result, and verification error before the request starts.
+ * Shared PDF certificate generator used by both Workspace and History views.
+ */
+export async function generateVerificationPdf({
+  report,
+  verifyResult = null,
+  confidencePct = null,
+  timestampText = "",
+  origin = typeof window !== "undefined" ? window.location.origin : "",
+  jsPDF,
+  QRCode,
+  filename = "verix-report.pdf",
+}) {
+  const reportLines = buildPdfReportMetadata(report, verifyResult, confidencePct);
+  const doc = new jsPDF();
+  doc.setFontSize(18);
+  doc.text("Verix AI Verification Report", 20, 20);
+
+  doc.setFontSize(12);
+  doc.text(reportLines.resultText, 20, 40);
+  doc.text(reportLines.scoreText, 20, 50);
+  doc.text(reportLines.blockchainText, 20, 60);
+  doc.text(reportLines.hashText, 20, 70);
+  if (timestampText) {
+    doc.text(timestampText, 20, 80);
+  }
+
+  if (report?.verificationId && origin) {
+    const verificationUrl = `${origin}/verify/${report.verificationId}`;
+    const qrImage = await QRCode.toDataURL(verificationUrl);
+    doc.addImage(qrImage, "PNG", 140, 40, 50, 50);
+  }
+
+  doc.save(filename);
+}
+
+/**
+ * Persist temporary guest analysis state across auth navigation using sessionStorage.
+ * Never persists to permanent localStorage history.
+ */
+export function savePendingGuestSession(
+  payload,
+  storage = typeof sessionStorage !== "undefined" ? sessionStorage : null
+) {
+  try {
+    if (!storage || !payload || !payload.result) return;
+    storage.setItem(
+      PENDING_GUEST_SESSION_KEY,
+      JSON.stringify({
+        result: payload.result,
+        action: payload.action || "save_history",
+      })
+    );
+  } catch {
+    // Ignore storage unavailability in restricted browser contexts.
+  }
+}
+
+export function readPendingGuestSession(
+  storage = typeof sessionStorage !== "undefined" ? sessionStorage : null
+) {
+  try {
+    if (!storage) return null;
+    const raw = storage.getItem(PENDING_GUEST_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || !parsed.result?.ai) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function clearPendingGuestSession(
+  storage = typeof sessionStorage !== "undefined" ? sessionStorage : null
+) {
+  try {
+    storage?.removeItem(PENDING_GUEST_SESSION_KEY);
+  } catch {
+    // Ignore
+  }
+}
+
+/**
+ * Promote a temporary guest analysis into the newly authenticated user's account
+ * and continue their intended gated action (`save_history` or `download_pdf`).
+ */
+export async function continueAuthenticatedAction({
+  pendingAction,
+  result,
+  token,
+  saveReportFn,
+  onSavedResult,
+  onDownloadPdf,
+}) {
+  if (!token || !result) return null;
+
+  let activeResult = result;
+  if (result.guest && result.guestToken && !result.verificationId) {
+    const res = await saveReportFn(result.guestToken, token);
+    const saved = res?.data;
+    if (!saved || !saved.verificationId) {
+      throw new Error("Could not save analysis to your account.");
+    }
+    activeResult = saved;
+    onSavedResult?.(saved);
+  }
+
+  clearPendingGuestSession();
+
+  if (pendingAction === "download_pdf") {
+    await onDownloadPdf?.(activeResult);
+  }
+
+  return activeResult;
+}
+
+/**
+ * Execute an analysis upload.
+ * - Authenticated users (`token` present): calls `uploadFn(formData, token)` -> saves & anchors.
+ * - Guests (`!token`): calls `guestAnalyzeFn(formData)` -> temporary AI + SHA-256 without DB write.
  */
 export async function executeAnalyzeUpload({
   file,
   token,
   uploadFn,
+  guestAnalyzeFn,
   setLoading,
   setResult,
   setUploadError,
@@ -192,8 +299,10 @@ export async function executeAnalyzeUpload({
     const formData = new FormData();
     formData.append("file", file);
 
-    const res = await uploadFn(formData, token);
-    const data = res.data;
+    const res = token
+      ? await uploadFn(formData, token)
+      : await guestAnalyzeFn(formData);
+    const data = res?.data;
 
     if (data?.ai) {
       setResult(data);
@@ -208,7 +317,7 @@ export async function executeAnalyzeUpload({
         ? err.response.data.error
         : null;
 
-    if (status === 401) {
+    if (status === 401 && token) {
       onUnauthorized?.();
     } else if (status === 413) {
       setUploadError(
@@ -217,6 +326,10 @@ export async function executeAnalyzeUpload({
     } else if (status === 400 || status === 422) {
       setUploadError(
         serverMsg || "Invalid or unsupported image file. Please choose a valid image."
+      );
+    } else if (status === 429) {
+      setUploadError(
+        serverMsg || "Too many analysis requests. Please wait a moment and try again."
       );
     } else if (status === 503) {
       setUploadError(
@@ -230,10 +343,6 @@ export async function executeAnalyzeUpload({
   }
 }
 
-/**
- * Execute a public on-chain hash verification lookup while clearing any stale
- * verification result and verification error before the request starts.
- */
 export async function executeVerifyLookup({
   file,
   verifyFn,

@@ -12,7 +12,7 @@ export function normalizeResultLabel(result) {
 export function normalizeBlockchainStatus(status) {
   if (typeof status !== "string") return "unavailable";
   const normalized = status.trim().toLowerCase();
-  if (["confirmed", "pending", "failed", "legacy"].includes(normalized)) {
+  if (["confirmed", "pending", "failed", "legacy", "not_recorded"].includes(normalized)) {
     return normalized;
   }
   return "unavailable";
@@ -29,6 +29,8 @@ export function describeBlockchainStatus(status) {
       return "Database record exists, but blockchain confirmation failed.";
     case "legacy":
       return "Database record exists from before blockchain status tracking.";
+    case "not_recorded":
+      return "Not recorded on the blockchain. Temporary guest results are not written to chain.";
     default:
       return "Database record exists; on-chain status is unavailable.";
   }
