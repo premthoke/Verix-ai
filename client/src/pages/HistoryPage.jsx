@@ -1,27 +1,325 @@
-import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { historyAPI } from "../services/api";
+import AppShell from "../components/AppShell";
+import {
+  Alert,
+  Button,
+  Card,
+  EmptyState,
+  Input,
+  Loader,
+  SectionHeader,
+} from "../components/ui";
+import { AiResultBadge, BlockchainStatusBadge } from "../components/VerificationBadges";
+import {
+  filterVerifications,
+  formatConfidencePercent,
+  formatTimestamp,
+  truncateMiddle,
+} from "../utils/verifications";
+import "../styles/DashboardHistory.css";
+
+const RESULT_FILTERS = [
+  { value: "all", label: "All results" },
+  { value: "real", label: "Real" },
+  { value: "fake", label: "Fake" },
+  { value: "suspicious", label: "Suspicious" },
+];
+
+const BLOCKCHAIN_FILTERS = [
+  { value: "all", label: "All statuses" },
+  { value: "confirmed", label: "Blockchain confirmed" },
+  { value: "pending", label: "Blockchain pending" },
+  { value: "failed", label: "Blockchain failed" },
+];
+
+export const HistoryView = ({
+  data = [],
+  loading = false,
+  error = null,
+  onRetry,
+  initialSearch = "",
+  initialResultFilter = "all",
+  initialBlockchainFilter = "all",
+}) => {
+  const [search, setSearch] = useState(initialSearch);
+  const [resultFilter, setResultFilter] = useState(initialResultFilter);
+  const [blockchainFilter, setBlockchainFilter] = useState(initialBlockchainFilter);
+
+  const filtered = useMemo(
+    () =>
+      filterVerifications(data, {
+        search,
+        resultFilter,
+        blockchainFilter,
+      }),
+    [data, search, resultFilter, blockchainFilter]
+  );
+
+  const hasActiveFilters =
+    search.trim() !== "" || resultFilter !== "all" || blockchainFilter !== "all";
+
+  const resetFilters = () => {
+    setSearch("");
+    setResultFilter("all");
+    setBlockchainFilter("all");
+  };
+
+  return (
+    <>
+      <SectionHeader
+        eyebrow="Audit Log"
+        title="Verification History"
+        subtitle="Inspect your authenticated media analyses, SHA-256 fingerprints, and blockchain status."
+        size="lg"
+        actions={
+          <Link to="/#workspace" className="verix-btn verix-btn-primary verix-btn-sm">
+            Analyze Media
+          </Link>
+        }
+      />
+
+      {/* Search & Client-Side Filters */}
+      <div className="verix-history-controls">
+        <Input
+          placeholder="Search by verification ID, SHA-256 hash, result, or tx hash..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          aria-label="Search verification history"
+        />
+
+        <div className="verix-filter-groups">
+          <div className="verix-filter-row" role="group" aria-label="Filter by AI result">
+            <span className="verix-filter-label">AI Result:</span>
+            {RESULT_FILTERS.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                className={`verix-filter-chip ${resultFilter === opt.value ? "active" : ""}`}
+                onClick={() => setResultFilter(opt.value)}
+                aria-pressed={resultFilter === opt.value}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="verix-filter-row" role="group" aria-label="Filter by blockchain status">
+            <span className="verix-filter-label">Blockchain:</span>
+            {BLOCKCHAIN_FILTERS.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                className={`verix-filter-chip ${blockchainFilter === opt.value ? "active" : ""}`}
+                onClick={() => setBlockchainFilter(opt.value)}
+                aria-pressed={blockchainFilter === opt.value}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {!loading && !error && (
+          <div className="verix-history-meta-bar">
+            <span>
+              Showing {filtered.length} of {data.length} record{data.length === 1 ? "" : "s"}
+            </span>
+            {hasActiveFilters && (
+              <Button variant="ghost" size="sm" onClick={resetFilters}>
+                Clear filters
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Loading */}
+      {loading && (
+        <Card padding="md">
+          <Loader label="Loading verification history..." />
+        </Card>
+      )}
+
+      {/* Error */}
+      {!loading && error && (
+        <Alert variant="danger" title="Failed to load verification history">
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-3)", flexWrap: "wrap" }}>
+            <span>{error}</span>
+            <Button variant="outline" size="sm" onClick={onRetry}>
+              Retry
+            </Button>
+          </div>
+        </Alert>
+      )}
+
+      {/* Empty */}
+      {!loading && !error && filtered.length === 0 && (
+        <EmptyState
+          title={hasActiveFilters ? "No matching records" : "No verification history yet"}
+          description={
+            hasActiveFilters
+              ? "Try clearing your search query or adjusting the active result and blockchain filters."
+              : "Upload and analyze an image in the workspace to create your first verification record."
+          }
+          action={
+            hasActiveFilters ? (
+              <Button variant="secondary" size="sm" onClick={resetFilters}>
+                Reset filters
+              </Button>
+            ) : (
+              <Link to="/#workspace" className="verix-btn verix-btn-primary verix-btn-sm">
+                Analyze Media
+              </Link>
+            )
+          }
+        />
+      )}
+
+      {/* Desktop Audit Table */}
+      {!loading && !error && filtered.length > 0 && (
+        <>
+          <div className="verix-table-wrap">
+            <table className="verix-table">
+              <thead>
+                <tr>
+                  <th>Verification ID</th>
+                  <th>AI Result</th>
+                  <th>AI-Generated Score</th>
+                  <th>SHA-256 Hash</th>
+                  <th>Blockchain</th>
+                  <th>Created</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((item, index) => {
+                  const confidencePct = formatConfidencePercent(item.confidence);
+                  return (
+                    <tr key={item.verificationId || `${item.hash}-${index}`}>
+                      <td className="verix-mono-cell" title={item.verificationId || "Unavailable"}>
+                        {item.verificationId ? truncateMiddle(item.verificationId, 8, 4) : "Unavailable"}
+                      </td>
+                      <td>
+                        <AiResultBadge result={item.result} />
+                      </td>
+                      <td>
+                        {confidencePct !== null ? `${confidencePct}%` : "Unavailable"}
+                      </td>
+                      <td className="verix-mono-cell" title={item.hash}>
+                        {truncateMiddle(item.hash, 10, 8)}
+                      </td>
+                      <td>
+                        <BlockchainStatusBadge status={item.blockchainStatus} />
+                      </td>
+                      <td style={{ color: "var(--text-secondary)", fontSize: "var(--text-xs)", whiteSpace: "nowrap" }}>
+                        {formatTimestamp(item.time)}
+                      </td>
+                      <td>
+                        {item.verificationId ? (
+                          <Link
+                            to={`/verify/${item.verificationId}`}
+                            className="verix-btn verix-btn-outline verix-btn-sm"
+                          >
+                            Verify Page
+                          </Link>
+                        ) : (
+                          <span style={{ color: "var(--text-muted)", fontSize: "var(--text-xs)" }}>
+                            Unavailable
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile Cards */}
+          <div className="verix-history-cards">
+            {filtered.map((item, index) => {
+              const confidencePct = formatConfidencePercent(item.confidence);
+              return (
+                <Card key={item.verificationId || `${item.hash}-${index}`} padding="sm">
+                  <div className="verix-history-item-head">
+                    <AiResultBadge result={item.result} />
+                    <BlockchainStatusBadge status={item.blockchainStatus} />
+                  </div>
+
+                  <div className="verix-history-kv">
+                    <span className="verix-history-k">Verification ID</span>
+                    <span className="verix-history-v verix-mono">
+                      {item.verificationId || "Unavailable"}
+                    </span>
+                  </div>
+
+                  <div className="verix-history-kv">
+                    <span className="verix-history-k">AI-Generated Score</span>
+                    <span className="verix-history-v">
+                      {confidencePct !== null ? `${confidencePct}%` : "Unavailable"}
+                    </span>
+                  </div>
+
+                  <div className="verix-history-kv">
+                    <span className="verix-history-k">SHA-256 Hash</span>
+                    <span className="verix-history-v verix-mono">{item.hash || "Unavailable"}</span>
+                  </div>
+
+                  {item.txHash && (
+                    <div className="verix-history-kv">
+                      <span className="verix-history-k">Tx Hash</span>
+                      <span className="verix-history-v verix-mono">{item.txHash}</span>
+                    </div>
+                  )}
+
+                  <div className="verix-history-kv">
+                    <span className="verix-history-k">Created</span>
+                    <span className="verix-history-v">{formatTimestamp(item.time)}</span>
+                  </div>
+
+                  {item.verificationId && (
+                    <div className="verix-history-card-foot">
+                      <Link
+                        to={`/verify/${item.verificationId}`}
+                        className="verix-btn verix-btn-outline verix-btn-sm"
+                      >
+                        Open Public Verification
+                      </Link>
+                    </div>
+                  )}
+                </Card>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </>
+  );
+};
 
 const HistoryPage = () => {
   const { token, logout } = useAuth();
   const navigate = useNavigate();
 
   const [data, setData] = useState([]);
-  const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    // Redirect immediately if not logged in
+  const loadHistory = useCallback(() => {
     if (!token) {
       navigate("/login", { state: { from: "/history" }, replace: true });
       return;
     }
 
+    setLoading(true);
+    setError(null);
+
     historyAPI(token)
       .then((res) => {
-        setData(res.data);
+        setData(Array.isArray(res.data) ? res.data : []);
         setLoading(false);
       })
       .catch((err) => {
@@ -37,108 +335,19 @@ const HistoryPage = () => {
       });
   }, [token, navigate, logout]);
 
-  const filtered = data.filter(
-    (item) =>
-      item.hash.toLowerCase().includes(search.toLowerCase()) ||
-      item.result.toLowerCase().includes(search.toLowerCase())
-  );
+  useEffect(() => {
+    loadHistory();
+  }, [loadHistory]);
 
   return (
-    <div style={{ padding: "20px", color: "white" }}>
-      <h2>📜 Verification History</h2>
-
-      {/* SEARCH */}
-      <input
-        placeholder="Search by hash or result..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        style={{
-          width: "100%",
-          padding: "12px",
-          marginTop: "10px",
-          borderRadius: "12px",
-          border: "none",
-          outline: "none",
-          background: "rgba(255,255,255,0.08)",
-          color: "white"
-        }}
+    <AppShell layout="wide">
+      <HistoryView
+        data={data}
+        loading={loading}
+        error={error}
+        onRetry={loadHistory}
       />
-
-      {/* LOADING */}
-      {loading && (
-        <p style={{ marginTop: "20px", opacity: 0.7 }}>
-          Loading history...
-        </p>
-      )}
-
-      {/* ERROR */}
-      {!loading && error && (
-        <div style={{
-          marginTop: "20px",
-          padding: "14px",
-          borderRadius: "12px",
-          background: "rgba(239,68,68,0.12)",
-          border: "1px solid rgba(239,68,68,0.35)",
-          color: "#fca5a5"
-        }}>
-          {error}
-        </div>
-      )}
-
-      {/* NO DATA */}
-      {!loading && !error && filtered.length === 0 && (
-        <p style={{ marginTop: "20px", opacity: 0.7 }}>
-          No history found
-        </p>
-      )}
-
-      {/* DATA */}
-      {!loading &&
-        filtered.map((item, index) => (
-          <div
-            key={index}
-            style={{
-              marginTop: "15px",
-              padding: "15px",
-              borderRadius: "14px",
-              background: "rgba(255,255,255,0.05)",
-              backdropFilter: "blur(12px)",
-              border: "1px solid rgba(255,255,255,0.08)",
-              transition: "0.3s"
-            }}
-          >
-            <p>
-              <strong>Result:</strong>{" "}
-              <span
-                style={{
-                  color:
-                    item.result === "Fake"
-                      ? "#ff4d4d"
-                      : item.result === "Suspicious"
-                      ? "#facc15"
-                      : "#22c55e"
-                }}
-              >
-                {item.result}
-              </span>
-            </p>
-
-            <p>
-              <strong>Confidence:</strong>{" "}
-              {Math.round(item.confidence * 100)}%
-            </p>
-
-            <p style={{ wordBreak: "break-all" }}>
-              <strong>Hash:</strong> {item.hash}
-            </p>
-
-            <p style={{ opacity: 0.7 }}>
-              <strong>Time:</strong>{" "}
-              {new Date(item.time).toLocaleString()}
-            </p>
-          </div>
-        ))}
-    </div>
+    </AppShell>
   );
 };
 

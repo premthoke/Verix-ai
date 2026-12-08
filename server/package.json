@@ -8,8 +8,9 @@
     "node": ">=20.9.0"
   },
   "scripts": {
-    "test": "node --test server/__tests__/aiService.test.js",
-    "test:watch": "node --test --watch server/__tests__/aiService.test.js"
+    "start": "node app.js",
+    "test": "node --test \"__tests__/*.test.js\"",
+    "test:watch": "node --test --watch \"__tests__/*.test.js\""
   },
   "keywords": [],
   "author": "",

@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { query } from "../db/index.js";
+import { publicVerifyLimiter } from "../middleware/rateLimit.js";
 
 const router = new Router();
 
@@ -25,7 +26,7 @@ const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
  * 404 — no record found with that verificationId
  * 500 — database error (safe message only)
  */
-router.get("/verify/:verificationId", async (req, res) => {
+router.get("/verify/:verificationId", publicVerifyLimiter, async (req, res) => {
   const { verificationId } = req.params;
 
   // Reject obviously malformed IDs before touching the database

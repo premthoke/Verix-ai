@@ -26,7 +26,7 @@ const {
 } = await import("../services/imagePrepareService.js");
 const { detectDeepfake, classifySightengineError } = await import("../services/aiService.js");
 const { mapUploadErrorToHttp } = await import("../controllers/uploadController.js");
-const { verifyFile } = await import("../controllers/verifyController.js");
+const { createVerifyHandler } = await import("../controllers/verifyController.js");
 const { generateHash } = await import("../services/hashService.js");
 
 function mockHttpResponse(status, bodyObj, statusText = "OK") {
@@ -340,22 +340,26 @@ describe("imagePrepareService & AI integration (Brick 8.4.3)", () => {
     const raw14MB = Buffer.alloc(14 * 1024 * 1024, 0x7a);
     const hashBefore = generateHash(raw14MB);
 
-    const savedRpc = process.env.RPC_URL;
-    delete process.env.RPC_URL; // guarantees zero network RPC calls in verifyFromBlockchain
-
+    let observedHash = null;
+    let statusCode = 200;
     let responsePayload = null;
     const req = { file: { buffer: raw14MB } };
     const res = {
-      status() { return this; },
+      status(code) { statusCode = code; return this; },
       json(data) { responsePayload = data; return this; },
     };
 
-    try {
-      await verifyFile(req, res);
-    } finally {
-      if (savedRpc !== undefined) process.env.RPC_URL = savedRpc;
-    }
+    const handler = createVerifyHandler({
+      verifyFromBlockchain: async (hash) => {
+        observedHash = hash;
+        return null; // genuine missing record on-chain
+      },
+    });
 
+    await handler(req, res);
+
+    assert.equal(statusCode, 200);
+    assert.equal(observedHash, hashBefore, "verifyFile must pass SHA-256 of untouched 14 MB bytes");
     assert.equal(responsePayload?.verified, false);
     assert.equal(generateHash(raw14MB), hashBefore, "verifyFile must leave original buffer untouched");
   });

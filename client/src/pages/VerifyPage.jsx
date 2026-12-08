@@ -1,24 +1,116 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import AppShell from "../components/AppShell";
+import { Alert, Card, Divider, Loader, SectionHeader } from "../components/ui";
+import { AiResultBadge, BlockchainStatusBadge } from "../components/VerificationBadges";
+import {
+  describeBlockchainStatus,
+  formatConfidencePercent,
+  formatTimestamp,
+} from "../utils/verifications";
+import { getTxExplorerUrl } from "../utils/workspace";
+import { getPublicVerifyUrl } from "../services/api";
 
-// Use VITE_API_URL if configured in environment (Vercel / local .env),
-// otherwise fall back to the deployed backend URL.
-const API_BASE = import.meta.env.VITE_API_URL || "https://verix-ai-1doz.onrender.com/api";
+export const VerifyResultView = ({ verificationId, data, loading, error }) => {
+  const confidencePct = formatConfidencePercent(data?.confidence);
+  const explorerUrl = getTxExplorerUrl(data?.txHash);
+
+  return (
+    <Card variant="elevated" padding="lg" style={{ maxWidth: "600px", width: "100%" }}>
+      <SectionHeader
+        eyebrow="Public Verification Record"
+        title="Verification Result"
+        subtitle={`ID: ${verificationId || "Unavailable"}`}
+        size="md"
+      />
+
+      {loading && <Loader label="Loading verification record..." />}
+
+      {error && <Alert variant="danger">{error}</Alert>}
+
+      {data && !loading && (
+        <>
+          {/* AI Classification (Database Record) */}
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-3)", flexWrap: "wrap", marginBottom: "var(--space-4)" }}>
+            <div>
+              <div style={{ fontSize: "11px", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text-muted)", marginBottom: "6px" }}>
+                AI Classification
+              </div>
+              <AiResultBadge result={data.result} />
+            </div>
+
+            <div style={{ textAlign: "right" }}>
+              <div style={{ fontSize: "11px", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--text-muted)", marginBottom: "6px" }}>
+                Blockchain Status
+              </div>
+              <BlockchainStatusBadge status={data.blockchainStatus} />
+            </div>
+          </div>
+
+          <p style={{ fontSize: "var(--text-xs)", color: "var(--text-secondary)", marginBottom: "var(--space-4)" }}>
+            {describeBlockchainStatus(data.blockchainStatus)}
+          </p>
+
+          <Divider spacing="sm" />
+
+          {/* Details */}
+          <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+            <div style={rowStyle}>
+              <span style={labelStyle}>AI-Generated Score</span>
+              <span style={valueStyle}>
+                {confidencePct !== null ? `${confidencePct}%` : "Unavailable"}
+              </span>
+            </div>
+            <div style={rowStyle}>
+              <span style={labelStyle}>SHA-256 Hash</span>
+              <span className="verix-mono" style={{ ...valueStyle, fontSize: "var(--text-xs)", wordBreak: "break-all" }}>
+                {data.hash || "Unavailable"}
+              </span>
+            </div>
+            <div style={rowStyle}>
+              <span style={labelStyle}>Recorded At</span>
+              <span style={valueStyle}>{formatTimestamp(data.verifiedAt)}</span>
+            </div>
+            <div style={{ ...rowStyle, borderBottom: "none" }}>
+              <span style={labelStyle}>Transaction Hash</span>
+              <span className="verix-mono" style={{ ...valueStyle, fontSize: "var(--text-xs)", wordBreak: "break-all" }}>
+                {data.txHash || "No transaction hash recorded"}
+              </span>
+            </div>
+            {explorerUrl && (
+              <div style={{ display: "flex", justifyContent: "flex-end", paddingTop: "var(--space-2)" }}>
+                <a
+                  href={explorerUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="verix-btn verix-btn-outline verix-btn-sm"
+                >
+                  View on Explorer
+                </a>
+              </div>
+            )}
+          </div>
+        </>
+      )}
+    </Card>
+  );
+};
 
 const VerifyPage = () => {
   const { verificationId } = useParams();
-  const [data, setData]     = useState(null);
-  const [error, setError]   = useState(null);
+  const [data, setData] = useState(null);
+  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!verificationId) return;
 
     const fetchVerification = async () => {
+      setData(null);
       setLoading(true);
       setError(null);
       try {
-        const res = await fetch(`${API_BASE}/verify/${verificationId}`);
+        const res = await fetch(getPublicVerifyUrl(verificationId));
         const json = await res.json();
 
         if (!res.ok) {
@@ -26,7 +118,7 @@ const VerifyPage = () => {
         } else {
           setData(json);
         }
-      } catch (err) {
+      } catch {
         setError("Could not reach the verification server");
       } finally {
         setLoading(false);
@@ -37,84 +129,14 @@ const VerifyPage = () => {
   }, [verificationId]);
 
   return (
-    <div style={{
-      minHeight: "100vh",
-      background: "linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #0f0f1a 100%)",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      padding: "40px 20px",
-      fontFamily: "sans-serif"
-    }}>
-      <div style={{
-        background: "rgba(255,255,255,0.05)",
-        backdropFilter: "blur(20px)",
-        border: "1px solid rgba(255,255,255,0.1)",
-        borderRadius: "16px",
-        padding: "40px",
-        maxWidth: "600px",
-        width: "100%",
-        color: "white"
-      }}>
-        <h2 style={{ marginBottom: "8px" }}>🔍 Verification Result</h2>
-        <p style={{ color: "rgba(255,255,255,0.5)", fontSize: "13px", marginBottom: "24px", wordBreak: "break-all" }}>
-          ID: {verificationId}
-        </p>
-
-        {loading && (
-          <p style={{ color: "rgba(255,255,255,0.6)" }}>Loading...</p>
-        )}
-
-        {error && (
-          <div style={{
-            background: "rgba(255,80,80,0.15)",
-            border: "1px solid rgba(255,80,80,0.3)",
-            borderRadius: "8px",
-            padding: "16px",
-            color: "#ff6b6b"
-          }}>
-            ❌ {error}
-          </div>
-        )}
-
-        {data && !loading && (
-          <>
-            {/* Result badge */}
-            <div style={{
-              display: "inline-block",
-              padding: "6px 20px",
-              borderRadius: "20px",
-              fontWeight: "bold",
-              fontSize: "18px",
-              marginBottom: "24px",
-              background: data.result === "Real"
-                ? "rgba(0,255,150,0.15)"
-                : "rgba(255,80,80,0.15)",
-              border: `1px solid ${data.result === "Real" ? "rgba(0,255,150,0.4)" : "rgba(255,80,80,0.4)"}`,
-              color: data.result === "Real" ? "#00ff96" : "#ff6b6b"
-            }}>
-              {data.result === "Real" ? "✅ Authentic" : "⚠️ AI Generated / Fake"}
-            </div>
-
-            {/* Details */}
-            <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-              <div style={rowStyle}>
-                <span style={labelStyle}>Confidence</span>
-                <span style={valueStyle}>{Math.round(data.confidence * 100)}%</span>
-              </div>
-              <div style={rowStyle}>
-                <span style={labelStyle}>SHA-256 Hash</span>
-                <span style={{ ...valueStyle, fontSize: "11px", wordBreak: "break-all" }}>{data.hash}</span>
-              </div>
-              <div style={rowStyle}>
-                <span style={labelStyle}>Verified At</span>
-                <span style={valueStyle}>{new Date(data.verifiedAt).toLocaleString()}</span>
-              </div>
-            </div>
-          </>
-        )}
-      </div>
-    </div>
+    <AppShell layout="centered">
+      <VerifyResultView
+        verificationId={verificationId}
+        data={data}
+        loading={loading}
+        error={error}
+      />
+    </AppShell>
   );
 };
 
@@ -123,10 +145,10 @@ const rowStyle = {
   justifyContent: "space-between",
   alignItems: "flex-start",
   padding: "10px 0",
-  borderBottom: "1px solid rgba(255,255,255,0.07)",
-  gap: "16px"
+  borderBottom: "1px solid var(--border-subtle)",
+  gap: "16px",
 };
-const labelStyle = { color: "rgba(255,255,255,0.5)", fontSize: "13px", flexShrink: 0 };
-const valueStyle = { color: "white", fontSize: "14px", textAlign: "right" };
+const labelStyle = { color: "var(--text-muted)", fontSize: "13px", flexShrink: 0 };
+const valueStyle = { color: "var(--text-primary)", fontSize: "14px", textAlign: "right" };
 
 export default VerifyPage;

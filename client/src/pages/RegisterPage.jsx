@@ -2,49 +2,8 @@ import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { registerAPI } from "../services/api";
-
-// Shared styles — match LoginPage and existing dark glassmorphism design
-const cardStyle = {
-  background:     "rgba(255,255,255,0.05)",
-  backdropFilter: "blur(20px)",
-  border:         "1px solid rgba(255,255,255,0.1)",
-  borderRadius:   "16px",
-  padding:        "40px",
-  maxWidth:       "420px",
-  width:          "100%",
-  color:          "white",
-};
-
-const inputStyle = {
-  width:        "100%",
-  padding:      "12px",
-  marginTop:    "8px",
-  marginBottom: "4px",
-  borderRadius: "10px",
-  border:       "1px solid rgba(255,255,255,0.12)",
-  background:   "rgba(255,255,255,0.07)",
-  color:        "white",
-  fontSize:     "14px",
-  outline:      "none",
-  boxSizing:    "border-box",
-};
-
-const labelStyle = {
-  fontSize: "13px",
-  color:    "rgba(255,255,255,0.7)",
-  display:  "block",
-  marginTop:"14px",
-};
-
-const errorStyle = {
-  background:   "rgba(255,80,80,0.15)",
-  border:       "1px solid rgba(255,80,80,0.3)",
-  borderRadius: "8px",
-  padding:      "12px",
-  color:        "#ff6b6b",
-  fontSize:     "14px",
-  marginBottom: "16px",
-};
+import AppShell from "../components/AppShell";
+import { Alert, Button, Card, Divider, Input, SectionHeader } from "../components/ui";
 
 const RegisterPage = () => {
   const { login }  = useAuth();
@@ -89,32 +48,24 @@ const RegisterPage = () => {
   };
 
   return (
-    <div style={{
-      minHeight:      "100vh",
-      background:     "radial-gradient(circle at top, #0f172a, #020617)",
-      display:        "flex",
-      flexDirection:  "column",
-      alignItems:     "center",
-      justifyContent: "center",
-      padding:        "40px 20px",
-      fontFamily:     "Poppins, sans-serif",
-    }}>
-      <h2 style={{ color: "white", marginBottom: "28px", letterSpacing: "1px" }}>
-        ⚡ Verix AI
-      </h2>
+    <AppShell layout="centered">
+      <Card variant="elevated" padding="lg" style={{ maxWidth: "420px", width: "100%" }}>
+        <SectionHeader
+          eyebrow="Onboarding"
+          title="Create account"
+          subtitle="Register to upload media and view your verification history."
+          size="md"
+        />
 
-      <div style={cardStyle}>
-        <h3 style={{ margin: "0 0 6px" }}>Create account</h3>
-        <p style={{ color: "rgba(255,255,255,0.45)", fontSize: "13px", margin: "0 0 24px" }}>
-          Register to upload media and view your verification history.
-        </p>
-
-        {error && <div style={errorStyle}>❌ {error}</div>}
+        {error && (
+          <Alert variant="danger" style={{ marginBottom: "var(--space-4)" }}>
+            {error}
+          </Alert>
+        )}
 
         <form onSubmit={handleSubmit} noValidate>
-          <label style={labelStyle}>Name</label>
-          <input
-            style={inputStyle}
+          <Input
+            label="Name"
             type="text"
             autoComplete="name"
             placeholder="Your name"
@@ -123,9 +74,8 @@ const RegisterPage = () => {
             disabled={loading}
           />
 
-          <label style={labelStyle}>Email</label>
-          <input
-            style={inputStyle}
+          <Input
+            label="Email"
             type="email"
             autoComplete="email"
             placeholder="you@example.com"
@@ -134,9 +84,8 @@ const RegisterPage = () => {
             disabled={loading}
           />
 
-          <label style={labelStyle}>Password</label>
-          <input
-            style={inputStyle}
+          <Input
+            label="Password"
             type="password"
             autoComplete="new-password"
             placeholder="Min. 8 characters"
@@ -145,23 +94,27 @@ const RegisterPage = () => {
             disabled={loading}
           />
 
-          <button
+          <Button
             type="submit"
+            variant="primary"
+            block
             disabled={loading}
-            style={{ marginTop: "24px", opacity: loading ? 0.7 : 1 }}
+            style={{ marginTop: "var(--space-6)" }}
           >
             {loading ? "Creating account…" : "Create account"}
-          </button>
+          </Button>
         </form>
 
-        <p style={{ textAlign: "center", marginTop: "20px", fontSize: "13px", color: "rgba(255,255,255,0.5)" }}>
+        <Divider spacing="md" />
+
+        <p style={{ textAlign: "center", margin: 0, fontSize: "var(--text-sm)", color: "var(--text-muted)" }}>
           Already have an account?{" "}
-          <Link to="/login" style={{ color: "#06b6d4", textDecoration: "none" }}>
+          <Link to="/login" style={{ color: "var(--accent-primary-text)", fontWeight: 500 }}>
             Sign in
           </Link>
         </p>
-      </div>
-    </div>
+      </Card>
+    </AppShell>
   );
 };
 

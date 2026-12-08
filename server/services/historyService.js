@@ -3,17 +3,6 @@ import { query } from "../db/index.js";
 
 /**
  * Save a new verification record to PostgreSQL with blockchain_status = 'pending'.
- *
- * The verificationId is generated server-side via crypto.randomUUID().
- * The userId comes from req.user.id (verified JWT) — never from the client.
- * blockchain_status starts as 'pending' — uploadController updates it to
- * 'confirmed' or 'failed' after the blockchain transaction resolves.
- *
- * Returns the verificationId so the controller can reference this record
- * for all subsequent blockchain status updates.
- *
- * @param {{ userId: number, hash: string, result: string, confidence: number, time: string }} entry
- * @returns {Promise<string>} The UUID verification ID of the saved record
  */
 export const saveHistory = async (entry) => {
   const verificationId = randomUUID();
@@ -28,7 +17,7 @@ export const saveHistory = async (entry) => {
       entry.hash,
       entry.result,
       entry.confidence ?? 0,
-      entry.time ?? new Date().toISOString()
+      entry.time ?? new Date().toISOString(),
     ]
   );
 
@@ -38,40 +27,103 @@ export const saveHistory = async (entry) => {
 
 /**
  * Update the blockchain write status for a specific verification record.
- *
- * Called by uploadController in three situations:
- *   1. After tx is submitted (before tx.wait): txHash known, status='pending'
- *   2. After tx.wait() confirms: status='confirmed'
- *   3. After any blockchain error: status='failed', txHash may be null
- *
- * Safe to call in a catch block — errors are logged but not re-thrown so
- * the upload response is not blocked by a secondary DB failure.
- *
- * @param {string} verificationId — UUID of the record to update
- * @param {string|null} txHash    — Ethereum tx hash (0x...) or null if tx failed to submit
- * @param {string} status         — 'pending' | 'confirmed' | 'failed'
+ * Uses COALESCE($1, tx_hash) so a known transaction hash can never be
+ * overwritten with NULL.
  */
 export const updateBlockchainStatus = async (verificationId, txHash, status) => {
-  await query(
+  const result = await query(
     `UPDATE verifications
-     SET tx_hash = $1, blockchain_status = $2
+     SET tx_hash = COALESCE($1, tx_hash),
+         blockchain_status = $2
      WHERE verification_id = $3`,
     [txHash, status, verificationId]
   );
   console.log(`🔗 Blockchain status → ${status}${txHash ? ` tx:${txHash.slice(0, 12)}...` : ""}`);
+  return result.rowCount ?? 0;
+};
+
+/**
+ * Conditionally persist a late transaction hash discovered after an uncertain
+ * submission timeout. Updates ONLY rows still in 'pending' state and preserves
+ * any already-recorded tx_hash via COALESCE.
+ *
+ * Returns affected row count (0 means the row already moved to confirmed/failed).
+ */
+export const persistLateTxHash = async (verificationId, txHash, queryFn = query) => {
+  if (!verificationId || typeof txHash !== "string" || !txHash.trim()) {
+    return 0;
+  }
+
+  const normalizedHash = txHash.trim();
+  const result = await queryFn(
+    `UPDATE verifications
+     SET tx_hash = COALESCE($1, tx_hash)
+     WHERE verification_id = $2
+       AND blockchain_status = 'pending'`,
+    [normalizedHash, verificationId]
+  );
+
+  if (result.rowCount > 0) {
+    console.log(`🔗 Late tx_hash persisted for ${verificationId}: ${normalizedHash.slice(0, 12)}...`);
+  }
+  return result.rowCount ?? 0;
+};
+
+/**
+ * Conditionally mark a matching 'pending' row as 'confirmed' after a late
+ * confirmation receipt arrives. Scoped strictly by verificationId, pending state,
+ * and matching transaction hash so newer states can never be overwritten.
+ */
+export const finalizeLateConfirmation = async (verificationId, txHash, queryFn = query) => {
+  if (!verificationId || typeof txHash !== "string" || !txHash.trim()) {
+    return 0;
+  }
+
+  const normalizedHash = txHash.trim();
+  const result = await queryFn(
+    `UPDATE verifications
+     SET tx_hash = COALESCE($1, tx_hash),
+         blockchain_status = 'confirmed'
+     WHERE verification_id = $2
+       AND blockchain_status = 'pending'
+       AND (tx_hash IS NULL OR tx_hash = $1)`,
+    [normalizedHash, verificationId]
+  );
+
+  if (result.rowCount > 0) {
+    console.log(`🔗 Late confirmation finalized for ${verificationId}: ${normalizedHash.slice(0, 12)}...`);
+  }
+  return result.rowCount ?? 0;
+};
+
+/**
+ * Conditionally mark a matching 'pending' row as 'failed' after a definitive
+ * late revert receipt arrives. Preserves tx_hash and never overwrites a newer status.
+ */
+export const finalizeLateRevert = async (verificationId, txHash, queryFn = query) => {
+  if (!verificationId || typeof txHash !== "string" || !txHash.trim()) {
+    return 0;
+  }
+
+  const normalizedHash = txHash.trim();
+  const result = await queryFn(
+    `UPDATE verifications
+     SET tx_hash = COALESCE($1, tx_hash),
+         blockchain_status = 'failed'
+     WHERE verification_id = $2
+       AND blockchain_status = 'pending'
+       AND (tx_hash IS NULL OR tx_hash = $1)`,
+    [normalizedHash, verificationId]
+  );
+
+  if (result.rowCount > 0) {
+    console.log(`🔗 Late revert recorded for ${verificationId}: ${normalizedHash.slice(0, 12)}...`);
+  }
+  return result.rowCount ?? 0;
 };
 
 /**
  * Retrieve verification records for a specific authenticated user, newest first.
- *
- * Returns rows shaped to match the existing frontend format, plus Brick 4/7 fields:
- *   { verificationId, hash, result, confidence, time, txHash, blockchainStatus }
- *
- * user_id and internal id are NOT included — the client already knows who they are.
- * password_hash, JWT internals, and credentials are never included.
- *
- * @param {number} userId — from req.user.id (verified JWT)
- * @returns {Promise<Array>}
  */
 export const getHistory = async (userId) => {
   const result = await query(

@@ -17,6 +17,11 @@ if (!process.env.DATABASE_URL) {
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: { rejectUnauthorized: false },
+  max: 10,
+  idleTimeoutMillis: 30_000,
+  connectionTimeoutMillis: 10_000,
+  statement_timeout: 15_000,
+  query_timeout: 15_000,
 });
 
 // Pool-level errors (e.g. client disconnected unexpectedly).
@@ -39,6 +44,13 @@ export const query = async (text, params) => {
   const duration = Date.now() - start;
   console.log(`📦 DB query (${duration}ms):`, text.trimStart().slice(0, 80));
   return res;
+};
+
+/**
+ * Gracefully drain all idle and active PostgreSQL pool clients on shutdown.
+ */
+export const closePool = async () => {
+  await pool.end();
 };
 
 export default pool;

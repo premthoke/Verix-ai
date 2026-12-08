@@ -89,4 +89,12 @@ export const initDB = async () => {
     WHERE blockchain_status IS NULL;
   `);
   console.log("✅ pre-Brick-7 records marked as legacy");
+
+  // ── User history index ─────────────────────────────────────────────────────
+  // Covers GET /api/history: WHERE user_id = $1 ORDER BY timestamp DESC
+  await query(`
+    CREATE INDEX IF NOT EXISTS idx_verifications_user_timestamp
+    ON verifications (user_id, timestamp DESC);
+  `);
+  console.log("✅ verifications (user_id, timestamp DESC) index ready");
 };

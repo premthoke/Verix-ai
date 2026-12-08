@@ -299,6 +299,70 @@ describe("authMiddleware", () => {
 
     process.env.JWT_SECRET = originalSecret; // restore
   });
+
+  test("Bearer token with extra whitespace is trimmed and empty Bearer token returns 401", () => {
+    const token = jwt.sign({ userId: 42 }, process.env.JWT_SECRET, { expiresIn: "1h" });
+
+    const { req: reqOk, res: resOk } = makeReqRes({}, { authorization: `Bearer   ${token}  ` });
+    let nextCalled = false;
+    authMiddleware(reqOk, resOk, () => { nextCalled = true; });
+    assert.equal(nextCalled, true);
+    assert.equal(reqOk.user?.id, 42);
+
+    const { req: reqEmpty, res: resEmpty, getResult } = makeReqRes({}, { authorization: "Bearer   " });
+    let emptyNext = false;
+    authMiddleware(reqEmpty, resEmpty, () => { emptyNext = true; });
+    assert.equal(emptyNext, false);
+    assert.equal(getResult().status, 401);
+  });
+});
+
+describe("authController — malformed types, missing req.body, and JWT_SECRET pre-check", () => {
+  test("register rejects undefined/array req.body and non-string fields with 400 (never 500)", async () => {
+    for (const badBody of [
+      undefined,
+      null,
+      [],
+      { name: { nested: 1 }, email: "a@b.com", password: "Password1!" },
+      { name: "Alice", email: ["a@b.com"], password: "Password1!" },
+      { name: "Alice", email: "a@b.com", password: 12345678 },
+    ]) {
+      const { req, res, getResult } = makeReqRes(badBody);
+      await register(req, res);
+      assert.equal(getResult().status, 400);
+    }
+  });
+
+  test("login rejects undefined/array req.body and non-string fields with 400 (never 500)", async () => {
+    for (const badBody of [
+      undefined,
+      [],
+      { email: { $ne: null }, password: "Password1!" },
+      { email: "a@b.com", password: { bad: true } },
+    ]) {
+      const { req, res, getResult } = makeReqRes(badBody);
+      await login(req, res);
+      assert.equal(getResult().status, 400);
+    }
+  });
+
+  test("register & login return 500 'Server configuration error' BEFORE querying DB when JWT_SECRET is absent", async () => {
+    const originalSecret = process.env.JWT_SECRET;
+    process.env.JWT_SECRET = "   ";
+    try {
+      const reg = makeReqRes({ name: "Alice", email: "alice@example.com", password: "Password123!" });
+      await register(reg.req, reg.res);
+      assert.equal(reg.getResult().status, 500);
+      assert.equal(reg.getResult().body.error, "Server configuration error");
+
+      const log = makeReqRes({ email: "alice@example.com", password: "Password123!" });
+      await login(log.req, log.res);
+      assert.equal(log.getResult().status, 500);
+      assert.equal(log.getResult().body.error, "Server configuration error");
+    } finally {
+      process.env.JWT_SECRET = originalSecret;
+    }
+  });
 });
 
 // ── Global error handler — body-parser errors ─────────────────────────────────

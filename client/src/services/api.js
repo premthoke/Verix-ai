@@ -11,15 +11,21 @@ import axios from "axios";
 //   http://localhost:5000/api/   → resolved to http://localhost:5000/api
 //
 // Set VITE_API_URL=http://localhost:5000 (or /api) in client/.env for local dev.
-function resolveBaseURL() {
-  const raw = import.meta.env.VITE_API_URL || "https://verix-ai-1doz.onrender.com/api";
+export const DEFAULT_API_BASE = "https://verix-ai-1doz.onrender.com/api";
+
+export function resolveBaseURL(rawInput = import.meta.env?.VITE_API_URL) {
+  const raw = typeof rawInput === "string" && rawInput.trim() ? rawInput.trim() : DEFAULT_API_BASE;
   // Strip trailing slash(es)
   const stripped = raw.replace(/\/+$/, "");
   // If it already ends with /api, use as-is; otherwise append /api
   return stripped.endsWith("/api") ? stripped : `${stripped}/api`;
 }
 
-const BASE_URL = resolveBaseURL();
+export const BASE_URL = resolveBaseURL();
+
+/** Build the public verification endpoint URL consistently across callers. */
+export const getPublicVerifyUrl = (verificationId, baseUrl = BASE_URL) =>
+  `${baseUrl}/verify/${verificationId}`;
 
 // ── Auth helpers ──────────────────────────────────────────────────────────────
 // No Authorization header — registration and login are public endpoints.

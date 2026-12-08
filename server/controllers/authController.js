@@ -6,6 +6,7 @@ import { query } from "../db/index.js";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const BCRYPT_ROUNDS = 12;
+const MAX_PASSWORD_LENGTH = 128;
 
 /**
  * Normalize email: trim whitespace and lowercase.
@@ -22,13 +23,18 @@ const safeUser = (row) => ({
   createdAt: row.created_at,
 });
 
+function getJwtSecret() {
+  const secret = process.env.JWT_SECRET;
+  return typeof secret === "string" && secret.trim() ? secret.trim() : null;
+}
+
 /**
  * Sign a JWT for a given userId.
  * Payload is minimal — only userId.
  * Secret and expiry come from environment — never hardcoded.
  */
 const signToken = (userId) => {
-  const secret = process.env.JWT_SECRET;
+  const secret = getJwtSecret();
   const expiresIn = process.env.JWT_EXPIRES_IN || "7d";
 
   if (!secret) {
@@ -42,11 +48,22 @@ const signToken = (userId) => {
 
 export const register = async (req, res) => {
   try {
+    if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+      return res.status(400).json({ error: "Name, email and password are required" });
+    }
+
     const { name, email, password } = req.body;
 
-    // ── Validate required fields
+    // ── Validate required fields & primitive string types
     if (!name || !email || !password) {
       return res.status(400).json({ error: "Name, email and password are required" });
+    }
+    if (
+      typeof name !== "string" ||
+      typeof email !== "string" ||
+      typeof password !== "string"
+    ) {
+      return res.status(400).json({ error: "Name, email and password must be strings" });
     }
 
     // ── Validate email format
@@ -55,14 +72,23 @@ export const register = async (req, res) => {
       return res.status(400).json({ error: "Invalid email address" });
     }
 
-    // ── Validate password minimum policy: at least 8 characters
+    // ── Validate password length policy
     if (password.length < 8) {
       return res.status(400).json({ error: "Password must be at least 8 characters" });
+    }
+    if (password.length > MAX_PASSWORD_LENGTH) {
+      return res.status(400).json({ error: `Password must not exceed ${MAX_PASSWORD_LENGTH} characters` });
     }
 
     // ── Validate name length
     if (name.trim().length < 2 || name.trim().length > 100) {
       return res.status(400).json({ error: "Name must be between 2 and 100 characters" });
+    }
+
+    // ── Ensure JWT_SECRET is configured BEFORE inserting user into PostgreSQL
+    if (!getJwtSecret()) {
+      console.error("❌ REGISTER ERROR: JWT_SECRET is not configured");
+      return res.status(500).json({ error: "Server configuration error" });
     }
 
     // ── Check for existing account (duplicate email)
@@ -94,9 +120,7 @@ export const register = async (req, res) => {
       token,
       user: safeUser(user),
     });
-
   } catch (err) {
-    // Never expose DB errors, stack traces, or password hashes
     console.error("❌ REGISTER ERROR:", err.message);
     return res.status(500).json({ error: "Registration failed" });
   }
@@ -106,11 +130,27 @@ export const register = async (req, res) => {
 
 export const login = async (req, res) => {
   try {
+    if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+      return res.status(400).json({ error: "Email and password are required" });
+    }
+
     const { email, password } = req.body;
 
-    // ── Validate required fields
+    // ── Validate required fields & primitive string types
     if (!email || !password) {
       return res.status(400).json({ error: "Email and password are required" });
+    }
+    if (typeof email !== "string" || typeof password !== "string") {
+      return res.status(400).json({ error: "Email and password must be strings" });
+    }
+    if (password.length > MAX_PASSWORD_LENGTH) {
+      return res.status(400).json({ error: "Invalid email or password" });
+    }
+
+    // ── Ensure JWT_SECRET is configured before querying/signing
+    if (!getJwtSecret()) {
+      console.error("❌ LOGIN ERROR: JWT_SECRET is not configured");
+      return res.status(500).json({ error: "Server configuration error" });
     }
 
     const normalized = normalizeEmail(email);
@@ -140,7 +180,6 @@ export const login = async (req, res) => {
       token,
       user: safeUser(user),
     });
-
   } catch (err) {
     console.error("❌ LOGIN ERROR:", err.message);
     return res.status(500).json({ error: "Login failed" });
@@ -151,7 +190,6 @@ export const login = async (req, res) => {
 
 export const me = async (req, res) => {
   try {
-    // req.user is set by authMiddleware — contains { id }
     const result = await query(
       "SELECT id, name, email, created_at FROM users WHERE id = $1",
       [req.user.id]
@@ -162,7 +200,6 @@ export const me = async (req, res) => {
     }
 
     return res.json({ user: safeUser(result.rows[0]) });
-
   } catch (err) {
     console.error("❌ ME ERROR:", err.message);
     return res.status(500).json({ error: "Failed to load user" });

@@ -1,41 +1,10 @@
 import React, { createContext, useCallback, useContext, useState } from "react";
-
-// ── Storage keys ──────────────────────────────────────────────────────────────
-const TOKEN_KEY = "verix_token";
-const USER_KEY  = "verix_user";
-
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
-/**
- * Safely read the persisted JWT from localStorage.
- * Returns null if absent or empty.
- */
-function readStoredToken() {
-  try {
-    return localStorage.getItem(TOKEN_KEY) || null;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Safely parse the persisted user object from localStorage.
- * Returns null on any parse error or absent entry — never crashes.
- */
-function readStoredUser() {
-  try {
-    const raw = localStorage.getItem(USER_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    // Accept only objects with a string id field — guards against garbage data.
-    if (!parsed || typeof parsed !== "object" || typeof parsed.id !== "string") {
-      return null;
-    }
-    return parsed;
-  } catch {
-    return null;
-  }
-}
+import {
+  clearAuthSession,
+  persistAuthSession,
+  readStoredToken,
+  readStoredUser,
+} from "../utils/authStorage.js";
 
 // ── Context ───────────────────────────────────────────────────────────────────
 
@@ -65,13 +34,7 @@ export const AuthProvider = ({ children }) => {
    * `login` as a dependency from firing repeatedly.
    */
   const login = useCallback((newToken, newUser) => {
-    try {
-      localStorage.setItem(TOKEN_KEY, newToken);
-      localStorage.setItem(USER_KEY, JSON.stringify(newUser));
-    } catch {
-      // localStorage may be unavailable in some restricted environments.
-      // The session will still work from in-memory state until the page refreshes.
-    }
+    persistAuthSession(newToken, newUser);
     setToken(newToken);
     setUser(newUser);
   }, []); // setToken/setUser are stable React dispatch refs — no deps needed
@@ -86,12 +49,7 @@ export const AuthProvider = ({ children }) => {
    * re-trigger those effects.
    */
   const logout = useCallback(() => {
-    try {
-      localStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem(USER_KEY);
-    } catch {
-      // Ignore — state will still be reset below.
-    }
+    clearAuthSession();
     setToken(null);
     setUser(null);
   }, []); // setToken/setUser are stable React dispatch refs — no deps needed

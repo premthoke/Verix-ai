@@ -1,25 +1,35 @@
 // ── Load environment variables ────────────────────────────────────────────────
 // IMPORTANT: This must be the very first import in the entry point.
-// In ES Modules, all `import` statements are hoisted and evaluated before any
-// code runs. Using `import "dotenv/config"` ensures env vars are injected into
-// process.env before any other module (including db/index.js) reads them.
 import "dotenv/config";
 
 import express from "express";
 import cors from "cors";
 
+import { closePool } from "./db/index.js";
 import { initDB } from "./db/init.js";
+import { checkBlockchainHealth } from "./services/blockchainService.js";
+import securityHeaders from "./middleware/securityHeaders.js";
 import uploadRoutes from "./routes/uploadRoutes.js";
 import verifyRoutes from "./routes/verifyRoutes.js";
 import historyRoutes from "./routes/history.js";
 import authRoutes from "./routes/auth.js";
 import publicVerifyRoutes from "./routes/publicVerify.js";
 
+// ── Startup validation ────────────────────────────────────────────────────────
+// Fail fast when essential secrets/database cannot operate safely.
+if (typeof process.env.JWT_SECRET !== "string" || !process.env.JWT_SECRET.trim()) {
+  console.error("❌ FATAL: JWT_SECRET environment variable is not set.");
+  console.error("   Configure a strong JWT_SECRET before starting the backend.");
+  process.exit(1);
+}
+
+if (!process.env.SIGHTENGINE_USER || !process.env.SIGHTENGINE_SECRET) {
+  console.warn(
+    "⚠️ WARNING: SIGHTENGINE_USER or SIGHTENGINE_SECRET is missing; /api/upload AI analysis will return 503."
+  );
+}
+
 // ── Database initialization ───────────────────────────────────────────────────
-// Must run before the server begins accepting requests.
-// If the database is unavailable, the application cannot operate correctly —
-// history writes would silently fail and reads would return stale data.
-// Fail fast so the problem is immediately visible in logs and deployment dashboards.
 try {
   await initDB();
 } catch (err) {
@@ -28,38 +38,43 @@ try {
   process.exit(1);
 }
 
+// ── Non-fatal blockchain diagnostics at startup ──────────────────────────────
+// Logs safe diagnostic status without crashing startup during transient RPC outages.
+try {
+  const chainHealth = await checkBlockchainHealth({ rpcTimeoutMs: 5_000 });
+  const issueSummary =
+    chainHealth.issues.length > 0
+      ? chainHealth.issues.map((i) => `${i.code}:${i.message}`).join(" | ")
+      : "none";
+  console.log(
+    `⛓️ Blockchain startup check: status=${chainHealth.status} readReady=${chainHealth.readReady} ` +
+      `writeReady=${chainHealth.writeReady} expectedChain=${chainHealth.expectedChainId} ` +
+      `actualChain=${chainHealth.actualChainId ?? "unknown"} ` +
+      `wallet=${chainHealth.walletAddress ?? "unconfigured"} ` +
+      `ownerMatches=${chainHealth.ownerMatches ?? "unknown"} ` +
+      `issues=[${issueSummary}]`
+  );
+} catch (chainErr) {
+  console.warn("⚠️ Blockchain startup diagnostic failed:", chainErr.message);
+}
+
 // ── Express setup ─────────────────────────────────────────────────────────────
 const app = express();
+app.set("trust proxy", 1);
+app.disable("x-powered-by");
+app.use(securityHeaders);
 
 // ── CORS ──────────────────────────────────────────────────────────────────────
-// Allowed origins:
-//   1. Local development server (Vite default port)
-//   2. Production Vercel deployment — exact match
-//   3. Vercel preview deployments — project slug "verix-ai", team slug "premthoke"
-//      Pattern: https://verix-ai-<hash|branch>-premthoke.vercel.app
-//      Regex anchored to both slugs; only [a-z0-9-] between them.
-//   4. Vercel preview deployments — project slug "verix", team slug "premthokes-projects"
-//      Pattern: https://verix-<hash>-premthokes-projects.vercel.app
-//      Vercel generates a separate team slug ("premthokes-projects") for the
-//      personal team on some deployment contexts.  The hash segment is [a-z0-9]+
-//      (Vercel uses lowercase alphanumeric only for deployment hashes).
-//      Anchored to both the project slug and the full team slug so that
-//      unrelated projects or teams cannot match.
-//   5. Git-branch preview — project "verix-ai", branch "verix-v2", team "premthokes-projects"
-//      Exact match: https://verix-ai-git-verix-v2-premthokes-projects.vercel.app
-//      Vercel creates a stable per-branch URL distinct from per-commit hashes.
-//      Exact match prevents any other branch or project from slipping through.
 const PREVIEW_ORIGIN_REGEX =
   /^https:\/\/verix-ai-[a-z0-9-]+-premthoke\.vercel\.app$/;
 
 const PREVIEW_ORIGIN_REGEX_ALT =
   /^https:\/\/verix-[a-z0-9]+-premthokes-projects\.vercel\.app$/;
 
-// Exact-match regex for the stable git-branch preview on the premthokes-projects team.
 const GIT_BRANCH_PREVIEW_ORIGIN =
   /^https:\/\/verix-ai-git-verix-v2-premthokes-projects\.vercel\.app$/;
 
-function isOriginAllowed(origin) {
+export function isOriginAllowed(origin) {
   if (!origin) return false;
   if (origin === "http://localhost:5173") return true;
   if (origin === "https://verix-ai.vercel.app") return true;
@@ -72,31 +87,20 @@ function isOriginAllowed(origin) {
 app.use(
   cors({
     origin: (origin, callback) => {
-      // origin is undefined for same-origin requests and server-to-server calls.
-      // Allow those through so health checks and backend-internal routes work.
       if (!origin || isOriginAllowed(origin)) {
         callback(null, true);
       } else {
-        // Return false — cors will omit ACAO; browser blocks the response.
-        // Do NOT throw here: that would send a 500 and potentially expose stack info.
         callback(null, false);
       }
     },
     methods: ["GET", "POST", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true,
-    optionsSuccessStatus: 204, // IE11 chokes on 204; fine for modern browsers
+    optionsSuccessStatus: 204,
   })
 );
 
-// ── Preflight OPTIONS handling ────────────────────────────────────────────────
-// cors() with preflightContinue: false (the default) intercepts every
-// OPTIONS request inside app.use(cors({...})) above, responds with 204, and
-// calls next() only for non-OPTIONS requests.  No separate app.options() route
-// is needed and — as of Express 5 / path-to-regexp v8 — app.options("*", ...)
-// raises a PathError because bare "*" is no longer a valid route pattern.
-
-app.use(express.json());
+app.use(express.json({ limit: "100kb" }));
 
 // ── Routes ────────────────────────────────────────────────────────────────────
 app.use("/api", uploadRoutes);
@@ -114,20 +118,6 @@ app.get("/api/test", (req, res) => {
 });
 
 // ── Global error handler ──────────────────────────────────────────────────────
-// Must be registered AFTER all routes. Four-argument signature is required
-// by Express to recognize this as an error-handling middleware.
-//
-// Handles:
-//   - UNSUPPORTED_MIME_TYPE : multer fileFilter rejected the file → 400
-//   - LIMIT_FILE_SIZE       : file exceeded the 20 MB limit → 413
-//   - entity.parse.failed   : body-parser v2 JSON parse error → 400
-//     body-parser forwards parse errors via next(err) with err.status=400
-//     and err.type='entity.parse.failed' but err.code=undefined, so they
-//     must be detected by err.type rather than err.code.
-// All other errors fall through to a safe generic 500.
-//
-// Security: No stack traces, internal paths, or credential values are
-// included in the client response under any branch.
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, _next) => {
   if (err.code === "UNSUPPORTED_MIME_TYPE") {
@@ -136,19 +126,48 @@ app.use((err, req, res, _next) => {
   if (err.code === "LIMIT_FILE_SIZE") {
     return res.status(413).json({ error: "File exceeds the maximum allowed size of 20 MB." });
   }
-  // body-parser v2 JSON parse failure — malformed request body from client.
-  // err.code is undefined for these errors; detect by err.type instead.
+  if (err.status === 413 && err.type === "entity.too.large") {
+    return res.status(413).json({ error: "Request body exceeds maximum allowed size." });
+  }
   if (err.status === 400 && err.type === "entity.parse.failed") {
     return res.status(400).json({ error: "Invalid JSON in request body." });
   }
-  // Unexpected error — log server-side, never expose details to client.
   console.error("❌ UNHANDLED ERROR:", err.message);
   return res.status(500).json({ error: "An unexpected error occurred." });
 });
 
-// ── Start server ──────────────────────────────────────────────────────────────
+// ── Start server & graceful shutdown ──────────────────────────────────────────
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
+
+let shuttingDown = false;
+async function shutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`🛑 ${signal} received; closing HTTP server and PostgreSQL pool...`);
+
+  server.close(async () => {
+    try {
+      await closePool();
+      console.log("✅ Graceful shutdown complete");
+      process.exit(0);
+    } catch (err) {
+      console.error("❌ Error closing PostgreSQL pool:", err.message);
+      process.exit(1);
+    }
+  });
+
+  // Safety fallback if keep-alive connections linger during Render scale-down
+  const forceTimer = setTimeout(() => {
+    process.exit(1);
+  }, 10_000);
+  if (typeof forceTimer.unref === "function") {
+    forceTimer.unref();
+  }
+}
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));

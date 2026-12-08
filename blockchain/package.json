@@ -4,7 +4,7 @@
   "description": "Blockchain module",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"No tests\""
+    "test": "node --test test/MediaVerify.test.js"
   },
   "author": "Prem",
   "license": "ISC",
